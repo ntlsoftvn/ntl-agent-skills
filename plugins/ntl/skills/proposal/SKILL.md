@@ -18,14 +18,23 @@ A short, visual proposal deck in the NTL house style, built as a real .pptx with
    - project name and the reader (PO, customer executive, …), language (default English);
    - version (ask whether earlier versions exist), month/year for the cover;
    - output folder; never guess it;
-   - source material: estimate workbook, architecture notes, diagrams, cost sheet. Numbers come from these sources, never invented.
+   - source material: estimate workbook, architecture notes, diagrams, cost sheet. Numbers come from these sources, never invented;
+   - deck type: technical change (default structure) or new system, build or buy (variant in `structure.md`);
+   - companion formats wanted besides the .pptx: estimate workbook, HTML slides, UI prototype.
 2. **Read** `PLUGIN/references/brand.md`, `PLUGIN/references/writing.md`, `PLUGIN/references/pptx.md`, then `references/structure.md` and `references/decisions.md`.
 3. **Outline** the slides from `structure.md` (title + one-line message each) and show it to the user when the request is new; keep to the slide budgets.
 4. **Setup** Python once as in `pptx.md` (`setup_python.sh`, after telling the user it downloads the python-pptx package, if it is not installed).
 5. **Build script.** Copy `examples/proposal_deck.py` to the work folder as `build_deck.py`, set `NTL_PLUGIN` or keep the relative `PLUGIN` path, and replace the CONTENT block. Diagrams: SVG per `PLUGIN/references/diagrams.md`, exported to PNG.
 6. **Build and check.** Build, render with `render.sh`, look at every slide, fix, rebuild. Run the validator if available.
-7. **Cross-check numbers**: summary stats = roadmap total = cost slide = source workbook; agenda pages and `N / total` match the slides.
+7. **Cross-check numbers**: summary stats = phase cards = roadmap total = cost slide = source workbook; weeks agree between phase cards, Gantt and the cost along the roadmap; agenda pages and `N / total` match the slides. Search the text for number words under 10 (`\b(one|two|three|four|five|six|seven|eight|nine)\b`) and for internal names (people, internal tools, teams).
 8. **Name and deliver**: `<Project_Words_In_Title_Case>_Proposal_v<X.Y>.pptx` in the output folder. Report the path, the version, what was checked (and what was not, e.g. charts not visible in Keynote).
+
+## Companion formats
+
+- Keep one content source: the CONTENT block of `build_deck.py`. Generate the HTML slides from it with a script rather than editing numbers by hand in two places.
+- Keep every source (build script, HTML slides, prototype pages, generator scripts) in the output folder, not a temporary folder that may be cleared.
+- Before publishing HTML, check that every tag is closed once (a stray `</div>` can make a slide unreadable in the viewer).
+- A UI prototype shows every page of the scope, sign-in and settings included, grouped by phase with the same phase names and weeks as the deck.
 
 ## Revisions
 

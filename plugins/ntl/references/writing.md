@@ -14,6 +14,11 @@ Rules settled over several review rounds with NTL readers. They apply to decks, 
 - Few words; fragments over full sentences on slides; one message per slide or section.
 - Prefer a table, a list of 3–6 items or a diagram over a paragraph.
 
+## Professional register
+
+- Write as a vendor addressing a customer, not as a colleague: "transferred manually", "traceability", "lineage", not "moved by hand", "picked by hand", "the trail breaks". Fragments are fine; slang and spoken shortcuts are not.
+- No people's names, internal team or tool names, or notes on how NTL works internally in customer documents.
+
 ## Neutral, exact names
 
 - Don't name a vendor, product or partner that is not contracted or confirmed. Say what it is ("VN Cloud", "an in-country cloud provider"), not "expected FPT".
@@ -23,7 +28,7 @@ Rules settled over several review rounds with NTL readers. They apply to decks, 
 
 ## Numbers
 
-- Digits, not number words. Estimates carry "≈" or "~" ("≈ 17.8万円/month", "~4 months").
+- Digits, not number words, in every language and in titles, alt text and labels: "6 requirements", "8 options". When "one" means "only", write "a single …". Search for `one` … `nine` before delivering. Estimates carry "≈" or "~" ("≈ 17.8万円/month", "~4 months").
 - One currency per document, the one the reader uses (万円 for a Japanese reader; drop secondary currencies once the user picks one). State VAT and the exchange-rate date.
 - Costs without a provider quote are labelled **"Reference cost"** and say where the prices come from.
 - Effort: AI-assisted engineering is the default and is not called out; don't show a "traditional" figure next to it.

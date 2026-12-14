@@ -11,12 +11,25 @@
 - Phase MD on the roadmap add up exactly to the core total; the extras row shows "extra" (or its MD) and the callout gives both.
 - Time to go-live in weeks and roughly in months ("~4 months / 17 weeks"); W = week from kick-off.
 
-## Cost
+## Phases
+
+- A new system ships as an **MVP** that the reader can use on its own, then later phases; the last phase may be optional (lighter colour in the Gantt, "optional" on its card). Go / no-go after each phase.
+- Each phase states its **outputs** (features, deliverables) and its **outcomes** (what changes for the reader: "every model traced to its exact data", not "lineage table"). Both appear on the phase slide.
+- Weeks run on from phase to phase. When one estimate changes, move the later phases and update every place that repeats it: summary stats, option cards, phase cards (weeks and MD), roadmap title ("MVP in 5 weeks"), Gantt, total callout, cost along the roadmap, workbook.
+
+## Web app effort
+
+- Estimate the web app page by page in a workbook sheet: app shell (layout, menu, roles), sign-in pages (sign in, 2-step verification, forgot and reset password, first sign-in, no access), every main page, settings pages (users and roles, reference data, integrations, account), the API behind the admin pages, UI tests. The effort row of the web app takes its total from that sheet.
+- The prototype and the estimate cover the same pages; sign-in and settings are part of the scope, not extras.
+- Don't put counts that the next review will change ("5 screens") on slides or in the prototype; name the areas instead.
+
 
 - Infrastructure cost per month per environment (prd, stg) and the total, in the reader's currency only (万円 for a Japanese PO). Show "≈" values with one decimal.
 - Label: "Reference cost: public price lists, provider quote pending. Incl. 10% VAT, MM/YYYY exchange rate." until a provider quote exists.
 - Add "Along the roadmap": which environments run in which weeks, cost per month in each period, and the total during the project.
 - Exclusions in an orange callout, e.g. "GPU excluded: separate purchase; GPU prices are volatile now."
+- When the customer already runs similar internal tools, deploy the new one the same way (read their infrastructure code: hosting, access control, database, deploy pipeline) and cost that set-up. Describe it generically ("deployed like <customer>'s existing internal tools"), never by the internal tool's name. On a shared database cluster: own database and user, with a risk line on load.
+- When the schedule changes, recompute the cost during the project.
 - Lean by default: estimate the architecture that is chosen, not scale-up or optional add-on variants; mention that it scales without redesign.
 
 ## Wording for the PO reader
@@ -24,9 +37,17 @@
 - No "bid", "tender" or internal estimating terms; the deck is a proposal.
 - Don't name a cloud provider or vendor that is not contracted ("VN Cloud", "in-country cloud provider (not fixed yet)").
 - Things the customer buys separately are described as such ("dedicated GPU servers, bought separately"), not as "customer GPUs".
+- No people's names (honorifics included), internal tool or team names, review labels ("Fixed:"), bare requirement codes without their label, or notes on how NTL works internally (AI tools, review rounds).
+- Production figures (counts, ratios, durations queried from live data) appear only on one evidence slide with the date of the query; titles, KPIs and the roadmap use qualitative wording or "baseline measured in W1–W4".
 - Keep internal iteration names out ("Lean architecture", not "Lean+").
+
+## Analysis
+
+- Consider extending the tool the customer already uses before building new, and show its weaknesses with evidence (codebase size, upstream release pace, paid features), not opinion.
+- A vendor without a public price is "price on request" or "pricing not published"; never estimate it.
 
 ## Deliverables
 
 - File name `<Project_Words_In_Title_Case>_Proposal_v<X.Y>.pptx`; the cover shows the same name (title case) and version. Companion workbook: `<Project…>_Estimate_v<X.Y>.xlsx`, same version.
+- Companion formats (an HTML slide version, a UI prototype) follow the deck: same numbers, phase names, weeks and wording. After a change, update all of them in the same round and say which were updated.
 - When the deck changes wording, names or numbers, update the companion workbook the same way (and the reverse), then re-check both.

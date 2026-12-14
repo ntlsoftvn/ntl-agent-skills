@@ -16,6 +16,22 @@ Default: **11 slides** for a technical proposal (migration, new system, re-platf
 | 10 | Plan and cost | Infrastructure cost | Environment table (one currency); "Reference cost: …" line; "Along the roadmap" note (cost per period and during the project); exclusions callout; breakdown bar chart | `d.table`, `d.box`, `d.barChart` |
 | 11 | Assumptions and risks | Assumptions and key risks | 2 cards: assumptions (bullets) / technical risks → mitigation | `d.card` |
 
+When the plan has phases (MVP, then later phases), add **Plan: what each phase delivers and achieves** before the roadmap: 1 card per phase with its weeks and MD, "Delivers" (what is built) and "Outcome for <reader>" (what changes for them). Builder: `d.card`, `d.bullets`.
+
+## Variant: new system, build or buy
+
+For a new tool or platform where the reader must first accept that it should be built (no existing system to migrate). About **20 slides**; the flow is Problems → Analysis → Solution → Plan. Budgets: problems ≤ 3, analysis ≤ 6, solution ≤ 4, plan and cost ≤ 3.
+
+| Section | Slides | Content |
+|---|---|---|
+| Intro | Cover, Agenda, Summary | Summary: 3 cards Problem / Analysis / Proposal; 3 stats: licence fees, MVP effort (MM + MD), infrastructure per month |
+| Problems | Current flow; problems; evidence (optional) | Diagram of today's flow with the breaks in orange; table problem → impact; production figures only on a dated evidence slide (see `decisions.md`) |
+| Analysis | Requirements; options; options × requirements; closest options; conclusion | Numbered requirements (6 is typical) derived from the problems; every option considered, including "extend the tool already in use" and building new; a matrix of options × requirements; strengths (+) and weaknesses (−) of the 3–4 closest options; why the proposal wins |
+| Solution | Architecture; inside the platform; key technical points; screens (optional) | Target diagram with the new part in orange; 4–5 numbered points; cards that map each requirement to how it is met |
+| Plan and cost | What each phase delivers and achieves; Roadmap, team and effort; Infrastructure cost | As in the default structure |
+| Assumptions and risks | Assumptions and key risks | As in the default structure |
+| Appendix | Option details; sources | Each vendor fact with its source and the date it was checked |
+
 Optional, only when asked or clearly needed: **About NTL** (facts from `brand.md`), a team slide, a references slide. Do not add a "Decisions needed" or "Next steps" slide unless the user asks.
 
 Section headers for the pptx sections: Intro · Context · Challenges · Solution · Plan and cost · Assumptions and risks.
