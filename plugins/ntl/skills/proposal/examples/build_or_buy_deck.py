@@ -1,8 +1,10 @@
 """Example NTL proposal deck, "new system, build or buy" variant (19 slides: problems, analysis, solution, plan),
 built on PLUGIN/scripts/ntl_deck.py. Copy this file into the work folder, replace the CONTENT block, then:
     python3 build_or_buy_deck.py <out.pptx> [diagram_dir]
-diagram_dir holds current.png, target.png and platform.png; missing files become placeholder boxes.
-Tables mark results with ○ positive · △ neutral · × negative, coloured by colour_symbols(); cost rows carry numbers only.
+diagram_dir holds current.svg, target.svg and platform.svg with a PNG of each rendered by preview_svg.py --scale 3;
+d.diagram embeds the SVG over the PNG, and a missing PNG becomes a placeholder box.
+A table cell that is exactly ○, △ or × is drawn as a result mark; d.mark_legend draws the legend line.
+Every money figure carries its currency symbol ($33, not 33 in a "USD" column).
 All content below is fictional sample text.
 """
 import os
@@ -105,7 +107,7 @@ C = dict(
         ("Access and deploys", "HTTPS via CloudFront; automated deploys"),
     ],
     points=[
-        ("One request record", "Phone, e-mail and web merged"),
+        ("A single request record", "Phone, e-mail and web merged"),
         ("Priorities and SLAs", "Timers per contract priority"),
         ("Equipment register", "Imported from the current lists"),
         ("Offline job sheets", "Synced when back online"),
@@ -137,9 +139,9 @@ C = dict(
     total="MVP 50 MD = 2.5 MM; with Phase 2 (16) and Phase 3 (8): 74 MD = 3.7 MM",
     total_note="Preliminary estimate, to be confirmed once Northwind selects an option. Includes buffer and risk reserve; "
                "excludes Northwind review time. Go / no-go decision after each phase. W = week from kick-off.",
-    cost=[("Compute: 1 EC2 instance (t4g.medium)", "≈ 33"), ("Database: PostgreSQL (RDS, small)", "≈ 20"),
-          ("S3 photos, exports (500 GB)", "≈ 13"), ("CloudFront: HTTPS", "≈ 7"),
-          ("Deploy pipeline, logs, backups", "≈ 10"), ("E-mail notifications", "≈ 2"), ("Total", "≈ 85")],
+    cost=[("Compute: 1 EC2 instance (t4g.medium)", "≈ $33"), ("Database: PostgreSQL (RDS, small)", "≈ $20"),
+          ("S3 photos, exports (500 GB)", "≈ $13"), ("CloudFront: HTTPS", "≈ $7"),
+          ("Deploy pipeline, logs, backups", "≈ $10"), ("E-mail notifications", "≈ $2"), ("Total", "≈ $85")],
     cost_note="AWS price list, Tokyo, excl. tax, 12/2026. Same set-up as Northwind's internal tools.",
     cost_plan=["W1–W2: set-up, negligible cost", "W3–W9: ≈ $85 / month", "Total over the project: ≈ $140"],
     cost_excl="mobile devices, accounting system licences.",
@@ -204,7 +206,7 @@ d.stats(s, C["stats"])
 
 # ---------- Problems
 s = d.content("Problems", T["problems1"])
-d.image(s, os.path.join(IMG, "current.png"), x=X0, y=Y0, w=8.2, h=4.76, name="current-diagram")
+d.diagram(s, os.path.join(IMG, "current.svg"), x=X0, y=Y0, w=8.2, h=4.76)
 d.numbered(s, C["current"], step=1.0, title_size=pt(18), text_size=pt(15))
 
 s = d.content("Problems", T["problems2"])
@@ -214,106 +216,27 @@ d.txt(s, T["problems2_note"],
 
 # ---------- Analysis
 s = d.content("Analysis", T["analysis1"])
-d.table(s, ["", "Option", "Approach"], C["options"], col_w=[0.7, 8.6, XW - 9.3], row_h=0.56, size=pt(18))
-
-import copy
-SYM_RGB = {"○": "1E8E3E", "◯": "1E8E3E", "△": "D99A00", "×": "D93025"}
-BIG = {"○": "◯"}
-
-
-def colour_symbols(gf):
-    from pptx.dml.color import RGBColor
-    from pptx.util import Pt
-    for row in list(gf.table.rows)[1:]:
-        for cell in row.cells:
-            for para in cell.text_frame.paragraphs:
-                runs = list(para.runs)
-                if len(runs) != 1 or runs[0].text[:1] not in SYM_RGB:
-                    continue
-                run, text = runs[0], runs[0].text
-                if len(text) > 1:
-                    tail = copy.deepcopy(run._r)
-                    run._r.addnext(tail)
-                    para.runs[1].text = text[1:]
-                run.text = BIG.get(text[0], text[0])
-                run.font.color.rgb = RGBColor.from_string(SYM_RGB[text[0]])
-                run.font.bold = False
-                run.font.size = Pt(18)
-
-
-def legend_lines(s, lines, y, size):
-    import copy, re
-    from pptx.util import Pt
-    from pptx.dml.color import RGBColor
-    shape = d.txt(s, lines[0], x=X0, y=y, w=XW, h=0.3 * len(lines), size=size, color=H["muted"])
-    tf = shape.text_frame
-    first = tf.paragraphs[0]
-    for line in lines[1:]:
-        el = copy.deepcopy(first._p)
-        tf._txBody.append(el)
-        para = tf.paragraphs[-1]
-        for r in para.runs[1:]:
-            r._r.getparent().remove(r._r)
-        para.runs[0].text = line
-    for para in tf.paragraphs:
-        para.space_before = Pt(0)
-        para.space_after = Pt(4)
-        text = "".join(r.text for r in para.runs)
-        base = para.runs[0]
-        for r in para.runs[1:]:
-            r._r.getparent().remove(r._r)
-        parts = [x for x in re.split(r"([○△×])", text) if x]
-        base.text = BIG.get(parts[0], parts[0])
-        for part in parts[1:]:
-            el = copy.deepcopy(base._r)
-            para._p.append(el)
-            run = para.runs[-1]
-            run.text = BIG.get(part, part)
-            run.font.color.rgb = RGBColor.from_string(SYM_RGB[part]) if part in SYM_RGB else RGBColor.from_string(H["muted"].lstrip("#")) if isinstance(H["muted"], str) else H["muted"]
-            if part in SYM_RGB:
-                run.font.bold = False
-        if parts[0] in SYM_RGB:
-            base.font.color.rgb = RGBColor.from_string(SYM_RGB[parts[0]])
-            base.font.bold = False
-    return shape
-
-
-def symbol_legend(shape, text):
-    import copy, re
-    from pptx.dml.color import RGBColor
-    para = shape.text_frame.paragraphs[0]
-    base = para.runs[0]
-    for r in para.runs[1:]:
-        r._r.getparent().remove(r._r)
-    parts = [x for x in re.split(r"([○△×])", text) if x]
-    base.text = BIG.get(parts[0], parts[0])
-    for part in parts[1:]:
-        el = copy.deepcopy(base._r)
-        para._p.append(el)
-        run = para.runs[-1]
-        run.text = BIG.get(part, part)
-        if part in SYM_RGB:
-            run.font.color.rgb = RGBColor.from_string(SYM_RGB[part])
-            run.font.bold = False
-    if parts[0] in SYM_RGB:
-        base.font.color.rgb = RGBColor.from_string(SYM_RGB[parts[0]])
-        base.font.bold = False
+d.table(s, ["", "Option", "Approach"], C["options"], col_w=[0.7, 8.6, XW - 9.3], row_h=0.78, size=pt(21))
 
 s = d.content("Analysis", T["analysis2"])
-colour_symbols(d.table(s, T["analysis2_head"], C["extend"], col_w=[3.2, 1.0, XW - 4.2], row_h=0.66, size=pt(16)))
+d.table(s, T["analysis2_head"], C["extend"], col_w=[3.4, 1.0, XW - 4.4], row_h=0.56, size=pt(18))
+d.mark_legend(s, y=5.72)
 d.box(s, X0, 6.2, XW, 0.5, "note", "extend-note",
       d.lead(*T["analysis2_note"], H["navy"]), size=pt(15))
 
 s = d.content("Analysis", T["analysis3"])
-colour_symbols(d.table(s, C["products_head"], C["products"],
-        col_w=[2.6, 1.05, 0.9, 1.05, 1.05, 1.75, 1.6, XW - 10.0], row_h=0.6, size=pt(16)))
-legend_lines(s, ["○ yes · △ partly · × no", "Vendor pages checked 12/2026 (Appendix)."], y=6.05, size=pt(14))
+d.table(s, C["products_head"], C["products"],
+        col_w=[2.9, 1.0, 0.85, 1.0, 1.0, 1.7, 1.55, XW - 10.0], row_h=0.95, size=pt(19))
+d.mark_legend(s, y=5.95)
+d.txt(s, "Vendor pages checked 12/2026 (Appendix).", x=X0, y=6.3, w=XW, h=0.3, size=pt(15), color=H["muted"])
 
 s = d.content("Analysis", T["analysis4"])
-colour_symbols(d.table(s, C["matrix_head"], C["matrix"],
-        col_w=[2.5, 1.0, 0.85, 1.0, 1.0, 1.75, 1.15, 1.1, XW - 10.35], row_h=0.5, size=pt(15)))
-legend_lines(s, ["○ meets · △ partly or manually · × does not",
-                 "Upkeep: low licence or maintenance effort · Fast start: usable with little or no development"], y=6.02, size=pt(14))
+d.table(s, C["matrix_head"], C["matrix"],
+        col_w=[2.6, 1.0, 0.85, 1.0, 1.0, 1.75, 1.15, 1.1, XW - 10.45], row_h=0.56, size=pt(17))
+d.mark_legend(s, y=5.9)
+d.txt(s, ["Same basis for every option: 40 buildings, 120 users by year 2; licence and running cost over 3 years",
+          "Upkeep: low licence or maintenance effort · Fast start: usable with little or no development"],
+      x=X0, y=6.25, w=XW, h=0.6, size=pt(15), color=H["muted"], space_after=4)
 
 s = d.content("Analysis", T["analysis5"])
 for i, (t, top, items) in enumerate(C["close"]):
@@ -332,11 +255,11 @@ for i, (t, body) in enumerate(C["evidence"]):
 
 # ---------- Solution
 s = d.content("Solution", T["solution1"])
-d.image(s, os.path.join(IMG, "target.png"), x=X0, y=Y0, w=8.4, h=4.87, name="target-diagram")
+d.diagram(s, os.path.join(IMG, "target.svg"), x=X0, y=Y0, w=8.4, h=4.87)
 d.numbered(s, C["solution"], x=9.55, step=1.0, w=2.95, color=H["orange"], title_size=pt(18), text_size=pt(15))
 
 s = d.content("Solution", T["solution2"])
-d.image(s, os.path.join(IMG, "platform.png"), x=X0 + 0.7, y=Y0, w=6.89, h=4.81, name="platform-diagram")
+d.diagram(s, os.path.join(IMG, "platform.svg"), x=X0, y=Y0, w=8.4, h=4.81)
 d.numbered(s, C["platform"], x=9.55, step=1.0, w=2.95, color=H["orange"], title_size=pt(18), text_size=pt(15))
 
 s = d.content("Solution", "Solution: key technical points")
@@ -366,13 +289,13 @@ d.box(s, X0, ty, XW, 0.55, "callout", "total", d.lead("Total effort: ", C["total
 d.txt(s, C["total_note"], x=X0, y=ty + 0.64, w=XW, h=0.62, size=pt(14), color=H["muted"])
 
 s = d.content("Plan and cost", T["cost"])
-d.table(s, ["Item", "USD / month"], C["cost"], w=5.9, col_w=[4.0, 1.9], row_h=0.38, head_h=0.42, size=pt(16))
+d.table(s, ["Item", "Per month"], C["cost"], w=5.9, col_w=[4.0, 1.9], row_h=0.38, head_h=0.42, size=pt(16))
 d.txt(s, d.lead("Reference cost: ", C["cost_note"]), x=X0, y=Y0 + 3.15, w=5.9, h=0.6, size=pt(12), color=H["muted"])
 d.box(s, X0, 5.05, 5.9, 0.95, "note", "plan-note")
 d.txt(s, [[{"text": "Along the roadmap", "bold": True, "color": H["navy"]}]] + C["cost_plan"],
       x=X0 + 0.25, y=5.07, w=5.5, h=0.9, size=pt(14), valign="middle")
 d.box(s, X0, 6.1, 5.9, 0.55, "callout", "excl", d.lead("Excluded: ", C["cost_excl"]), size=pt(14))
-d.bar_chart(s, title="Cost breakdown (USD/month)", fmt="0", **C["chart"])
+d.bar_chart(s, title="Cost breakdown per month", fmt='\\$0', **C["chart"])
 
 s = d.content("Assumptions and risks", "Assumptions and key risks")
 d.card(s, X0, Y0, cw2, 5.25, "asm", H["navy2"])
@@ -388,6 +311,6 @@ for i, (r, m) in enumerate(C["risks"]):
 
 # ---------- Appendix
 s = d.content("Appendix", T["appendix"])
-d.table(s, ["Finding", "Source"], C["appendix"], col_w=[5.0, XW - 5.0], row_h=0.62, head_h=0.45, size=pt(16))
+d.table(s, ["Finding", "Source"], C["appendix"], col_w=[5.4, XW - 5.4], row_h=0.85, head_h=0.5, size=pt(19))
 
 d.save(OUT)

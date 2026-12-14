@@ -26,7 +26,7 @@
 - Don't put counts that the next review will change ("5 screens") on slides or in the prototype; name the areas instead.
 
 
-- Infrastructure cost per month per environment (prd, stg) and the total, in the reader's currency only (万円 for a Japanese PO). Show "≈" values with one decimal.
+- Infrastructure cost per month per environment (prd, stg) and the total, in the reader's currency only (yen for a Japanese PO), each value with its symbol ("≈ ¥95,000"). Show "≈" values rounded to the reader's usual unit.
 - Label: "Reference cost: public price lists, provider quote pending. Incl. 10% VAT, MM/YYYY exchange rate." until a provider quote exists.
 - Add "Along the roadmap": which environments run in which weeks, cost per month in each period, and the total during the project.
 - Exclusions in an orange callout, e.g. "GPU excluded: separate purchase; GPU prices are volatile now."
@@ -49,7 +49,7 @@
 ## Analysis
 
 - Consider extending the tool the customer already uses before building new, and show its weaknesses with evidence (codebase size, upstream release pace, paid features), not opinion.
-- Mark each measured or qualitative result in an analysis table with ○ positive · △ neutral · × negative (legend wording exactly so, coloured). Judge each cell on its own: a result with a warning is still △ or ×, not ○. Cost cells and cost slides carry numbers only, no marks.
+- Mark each measured or qualitative result in an analysis table with ○ positive · △ neutral · × negative (legend wording exactly so, coloured). Put the bare mark in its cell and draw the legend with `d.mark_legend`: `d.table` draws the marks as shapes of one stroke weight, because the glyphs ○ △ × differ in size and weight in every font. Judge each cell on its own: a result with a warning is still △ or ×, not ○. Cost cells and cost slides carry numbers only, no marks.
 - Name the metric exactly ("p95 latency", "trip time"). A metric not measured for one option reads "Not measured" in its cell; never drop the row or column.
 - Include every alternative the reader has mentioned (a product they asked about), with the limitation that rules it out stated in its row.
 - Short option names: a letter plus a short name ("C · Open source, self-hosted"); no internal variant codes ("B-V").

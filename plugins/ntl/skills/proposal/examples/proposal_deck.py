@@ -29,7 +29,7 @@ C = dict(
         ("Goal", "Move to a managed cloud in-country with no change for end users."),
         ("Scope", "Web app, API, batch jobs and data. Mobile app unchanged."),
     ],
-    stats=[("8 MM", "total effort (160 MD)"), ("~3 months", "to go-live (13 weeks)"), ("≈ 12万円", "per month, prd + stg infra")],
+    stats=[("8 MM", "total effort (160 MD)"), ("~3 months", "to go-live (13 weeks)"), ("≈ ¥120,000", "per month, prd + stg infra")],
     current=[
         ("Monolith", "One Java app serves web and API"),
         ("Nightly batch", "Cron jobs on the same server"),
@@ -70,11 +70,11 @@ C = dict(
     ],
     total="160 MD = 8 MM (150 MD core + 10 MD extras)",
     total_note="Includes buffer and technical risk reserve. Extras: hypercare, DR drill. Excludes waiting time (cloud contract) and PM/BrSE. W = week from kick-off.",
-    cost=[("prd", "≈ 9.5"), ("stg", "≈ 2.5"), ("Total", "≈ 12.0")],
+    cost=[("prd", "≈ ¥95,000"), ("stg", "≈ ¥25,000"), ("Total", "≈ ¥120,000")],
     cost_note="public price lists, provider quote pending. Incl. 10% VAT, 10/2026 exchange rate.",
-    cost_plan=["W3–W9: stg only, ≈ 2.5万円/month", "W10–W13: prd + stg, ≈ 12万円/month", "During the project: ≈ 13万円"],
+    cost_plan=["W3–W9: stg only, ≈ ¥25,000/month", "W10–W13: prd + stg, ≈ ¥120,000/month", "During the project: ≈ ¥130,000"],
     cost_excl="existing licences and end-user devices.",
-    chart=dict(labels=["K8s nodes", "PostgreSQL", "Object Storage", "Network (LB, IP)", "Monitoring, misc."], values=[4.6, 3.2, 1.5, 1.7, 1.0]),
+    chart=dict(labels=["K8s nodes", "PostgreSQL", "Object Storage", "Network (LB, IP)", "Monitoring, misc."], values=[46000, 32000, 15000, 17000, 10000]),
     assumptions=["Provider not chosen; prices from public price lists", "Test data provided by the customer", "No change to the mobile app", "No PM/BrSE or third-party pentest; scope risks become change requests"],
     risks=[("Provider lacks a needed service", "verify in phase 1"), ("Database upgrade breaks queries", "rehearse on a copy"), ("Hidden server-path dependencies", "scan code early"), ("Load above sizing", "planned scale-out")],
 )
@@ -132,13 +132,13 @@ d.box(s, X0, ty, XW, 0.62, "callout", "total", d.lead("Total effort: ", C["total
 d.txt(s, C["total_note"], x=X0, y=ty + 0.78, w=XW, h=0.62, size=pt(16), color=H["muted"])
 
 s = d.content("Plan and cost", "Infrastructure cost")
-d.table(s, ["Environment", "万円 / month"], C["cost"], w=5.9, col_w=[3.4, 2.5], row_h=0.52, size=pt(20))
+d.table(s, ["Environment", "Per month"], C["cost"], w=5.9, col_w=[3.4, 2.5], row_h=0.52, size=pt(20))
 d.txt(s, d.lead("Reference cost: ", C["cost_note"]), x=X0, y=Y0 + 2.2, w=5.9, h=0.5, size=pt(15), color=H["muted"])
 d.box(s, X0, 4.15, 5.9, 1.3, "note", "plan-note")
 d.txt(s, [[{"text": "Along the roadmap", "bold": True, "color": H["navy"]}]] + C["cost_plan"],
       x=X0 + 0.25, y=4.2, w=5.5, h=1.2, size=pt(18), valign="middle")
 d.box(s, X0, 5.6, 5.9, 0.95, "callout", "excl", d.lead("Excluded: ", C["cost_excl"]), size=pt(18))
-d.bar_chart(s, title="prd + stg cost breakdown (万円/month)", **C["chart"])
+d.bar_chart(s, title="prd + stg cost breakdown per month", fmt='"¥"#,##0', **C["chart"])
 
 s = d.content("Assumptions and risks", "Assumptions and key risks")
 d.card(s, X0, Y0, cw2, 5.25, "asm", H["navy2"])

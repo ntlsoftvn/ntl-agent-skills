@@ -28,8 +28,9 @@ Rules settled over several review rounds with NTL readers. They apply to decks, 
 
 ## Numbers
 
-- Digits, not number words, in every language and in titles, alt text and labels: "6 requirements", "8 options". When "one" means "only", write "a single …". Search for `one` … `nine` before delivering. Estimates carry "≈" or "~" ("≈ 17.8万円/month", "~4 months").
-- One currency per document, the one the reader uses (万円 for a Japanese reader; drop secondary currencies once the user picks one). State VAT and the exchange-rate date.
+- Digits, not number words, in every language and in titles, alt text and labels: "6 requirements", "8 options". When "one" means "only", write "a single …". Search for `one` … `nine` before delivering. Estimates carry "≈" or "~" ("≈ ¥178,000/month", "~4 months").
+- One currency per document, the one the reader uses (yen for a Japanese reader; drop secondary currencies once the user picks one). State VAT and the exchange-rate date.
+- Every money figure carries its currency symbol, wherever it appears (table cells, stats, chart data labels via a number format such as `'\\$0'` (Keynote shows it as "US$"; PowerPoint as "$"), body text): "$85", "¥120,000", "₫2,500,000", "€40". A currency in a column header or legend ("USD / month", "万円") does not replace the symbol on each number; the header then names the period only ("Per month"). Search for bare numbers in cost rows before delivering.
 - Costs without a provider quote are labelled **"Reference cost"** and say where the prices come from.
 - Effort: AI-assisted engineering is the default and is not called out; don't show a "traditional" figure next to it.
 - Totals are stated once with their composition ("300 MD = 15 MM (280 MD core + 20 MD extras)"); rounding is part of the buffer, not a separate line.

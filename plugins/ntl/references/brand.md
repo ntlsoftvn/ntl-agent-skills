@@ -45,6 +45,7 @@ DejaVu Sans and DejaVu Sans Mono (`PLUGIN/assets/fonts/`, licence in the same fo
 
 - **16:9 slides (decks and HTML slides):** 1280×720 px canvas (13.333×7.5 in), padding 64/80 px. Cover title 58 px, slide title 38 px, body 24 px (never below 17), footer 13 px.
   - Orange rule (84×4 px) under every slide title.
+  - HTML slides draw shapes such as the cover triangles with inline `<svg>`, never CSS `clip-path`: slide tools that import the HTML drop `clip-path` and show plain rectangles.
   - Footer on the left: `NTL Software · <Project or course> · <Document type>`. Page number `N / total` in bold orange on the right. No footer or number on the cover.
   - Cover: navy background, orange triangle top right, navy 3 triangle bottom right, a letter-spaced kicker (`NTL SOFTWARE · PROPOSAL`), the title, a short orange rule, a one-line subtitle, and `Version X.Y · MM/YYYY` (Vietnamese documents: `Phiên bản X.Y · Tháng MM/YYYY`) bottom left.
 - **A4 handbooks:** margins 18 mm top, 16 mm sides, 22 mm bottom; sizes and components in `PLUGIN/assets/style.css`.

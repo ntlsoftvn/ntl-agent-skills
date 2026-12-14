@@ -80,10 +80,9 @@ li::marker{color:var(--orange);font-weight:700}
 .cover .sub{font-size:28px;color:#DCE3F0;max-width:900px}
 .cover .meta{position:absolute;left:96px;bottom:56px;font-size:16px;color:#C9D3E6}
 .cover .meta b{color:#fff}
-.cover .tri{position:absolute;right:-60px;top:-60px;width:420px;height:420px;background:var(--orange);opacity:.9;
-  clip-path:polygon(100% 0,100% 100%,0 0)}
-.cover .tri2{position:absolute;right:0;bottom:0;width:260px;height:260px;background:var(--navy3);
-  clip-path:polygon(100% 0,100% 100%,0 100%)}
+/* Triangles are inline SVG, not clip-path: slide tools that drop clip-path would show plain squares. */
+.cover .tri{position:absolute;right:-60px;top:-60px;width:420px;height:420px;display:block;opacity:.9}
+.cover .tri2{position:absolute;right:0;bottom:0;width:260px;height:260px;display:block}
 
 /* ---------- Section (chuyển phần) ---------- */
 .slide.section{background:var(--bg);justify-content:center}
@@ -178,7 +177,7 @@ figcaption b{color:var(--navy2)}
 
 <!-- 1. Cover: brand · tiêu đề · phụ đề · meta (giữ <b>Phiên bản Y.Z</b> để build đặt tên file) -->
 <section class="slide cover">
-  <div class="tri"></div><div class="tri2"></div>
+  <svg class="tri" viewBox="0 0 420 420" aria-hidden="true"><polygon points="0,0 420,0 420,420" fill="#F16D22"/></svg><svg class="tri2" viewBox="0 0 260 260" aria-hidden="true"><polygon points="260,0 260,260 0,260" fill="#3B5690"/></svg>
   <div class="in">
     <img class="logo" src="../assets/logo-white.png" alt="NTL">
     <div class="brand">NTL Software · Workshop</div>

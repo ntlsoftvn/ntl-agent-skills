@@ -29,8 +29,10 @@ d.rect / d.rounded / d.oval / d.hline / d.line   # primitives, all with name= fo
 - Text content is a str, or a list of paragraphs; a paragraph is a str, a run dict `{"text": .., "bold": True, "color": ..}` or a list of those (runs in one paragraph). `d.lead()` and `d.bullets()` return ready-made paragraph lists.
 - Geometry: `d.X0`, `d.XW`, `d.Y0` give the content box (inches); `d.px()` converts template pixels; `d.pt()` converts template pixel font sizes to points. Colours: `ntl.H` (dict of hex values from `brand.md`, no `#`).
 - `d.save` warns when `total` differs from the number of slides; fix the agenda page numbers at the same time.
-- `d.image` draws a labelled placeholder when the file is missing, so a deck builds before its diagrams exist.
-- Icons: `d.icon_circle` takes a PNG with a transparent background (white glyph). Render one from an SVG with `preview_svg.py` or `rsvg-convert`; there is no icon font bundled.
+- `d.image` fits the picture inside the given box at its own aspect ratio (never stretched), and draws a labelled placeholder when the file is missing, so a deck builds before its diagrams exist.
+- `d.card` draws the 6 px top bar as part of the card's outline; don't draw cards from separate bar and mask shapes, which leave a seam under the bar.
+- Result marks: a table cell that is exactly ○, △ or × becomes a drawn mark (`d.mark`); `d.mark_legend(s, y=..)` draws "○ positive · △ neutral · × negative" the same way. Never type the marks as text in a legend or a cell with other text: their glyphs differ in size and weight.
+- Icons: `d.icon_circle` takes a PNG with a transparent background (white glyph). Render one from an SVG with `preview_svg.py`; there is no icon font bundled.
 - Native charts only (`bar_chart`); no screenshots of charts.
 
 ## QA loop (after every build)
@@ -42,4 +44,8 @@ d.rect / d.rounded / d.oval / d.hline / d.line   # primitives, all with name= fo
 
 ## Diagrams in decks
 
-Draw SVG per `diagrams.md` (viewBox about 1000 wide for a slide), convert to PNG at 1.5× (`rsvg-convert -z 1.5`, or render with `preview_svg.py --scale 1.5`) and place it with `d.image`.
+Draw SVG per `diagrams.md` (viewBox about 1000 wide for a slide, with a height that matches the box it fills on the slide, so it is not left small with empty space below). Set `font-family="Verdana, DejaVu Sans, sans-serif"` in SVGs for a deck: Verdana is the deck font, and Office has it everywhere.
+
+1. Render the PNG fallback with `python3 PLUGIN/scripts/preview_svg.py fig.svg --out <dir> --scale 3`. It uses the bundled DejaVu fonts. Don't use `rsvg-convert`: without DejaVu installed it falls back to Helvetica or Arial, which do not match the slide text.
+2. Place it with `d.diagram(s, "fig.svg", x=.., y=.., w=.., h=..)`: PowerPoint shows the embedded SVG (sharp at any zoom), Keynote and older Office show the 3× PNG. The picture keeps the viewBox aspect ratio inside the box.
+3. Check arrow labels in the render: a label sits beside its line, never on it.

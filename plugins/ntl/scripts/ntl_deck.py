@@ -14,6 +14,7 @@ Text content (`d.txt`, `d.box`, `d.table` cells) is a str, or a list of paragrap
 (`{"text": ..., "bold": True, "color": H["navy"]}`) or a list of those (several runs in one paragraph).
 `d.lead()` and `d.bullets()` return ready-made paragraph lists.
 """
+import math
 import os
 import sys
 import uuid
@@ -39,6 +40,10 @@ from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 from pptx.enum.dml import MSO_LINE
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE, PP_PLACEHOLDER as PH
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.opc.package import Part
+from pptx.opc.packuri import PackURI
+from pptx.parts.image import Image as _PptxImage
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
@@ -46,7 +51,9 @@ H = dict(
     navy="14264A", navy2="1F396D", navy3="3B5690", orange="F16D22", orange_text="C9520F",
     bg="F1F4FA", border="D5DBE7", text="1E2637", muted="667085", orange_tint="FDE7D9", note_bg="E9EEF7",
     white="FFFFFF", cover_text="C9D3E6", cover_sub="DCE3F0", grid="B8C2D6", grid_minor="E3E8F1",
+    positive="1E8E3E", neutral="D99A00", negative="D93025",
 )
+MARKS = {"○": "positive", "△": "neutral", "×": "negative"}  # result marks, drawn as shapes (glyphs differ per font)
 FONT = "Verdana"  # stand-in for DejaVu Sans (same Bitstream Vera design, ships with Office)
 W, HT = 13.333, 7.5
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
@@ -313,10 +320,46 @@ class Deck:
     # ---- NTL components
 
     def card(self, s, x, y, w, h, name, top=H["navy2"], bg=H["bg"]):
-        """Light background, 1px border, 6px top bar (navy, or orange for emphasis), radius 12px."""
-        self.rounded(s, x, y, w, h, px(12), fill=bg, line=H["border"], name=name)
-        self.rounded(s, x, y, w, px(14), px(6), fill=top, line=top, name=name + "-top")
-        self.rect(s, x, y + px(6), w, px(8), fill=bg, line=bg, name=name + "-mask")
+        """Light background, 1px border, 6px top bar (navy, or orange for emphasis), radius 12px.
+
+        The bar is the top slice of the card's own rounded outline, with no outline of its own and no mask shape over
+        the card, so no seam or second rule shows under it."""
+        r, t = px(12), px(6)
+        self.rounded(s, x, y, w, h, r, fill=bg, line=H["border"], name=name)
+        left = [(r - math.sqrt(max(r * r - (r - yy) ** 2, 0)), yy) for yy in (t - t * k / 8 for k in range(9))]
+        pts = left + [(w - a, b) for a, b in reversed(left)]
+        fb = s.shapes.build_freeform(_in(x + pts[0][0]), _in(y + pts[0][1]), scale=1.0)
+        fb.add_line_segments([(_in(x + a), _in(y + b)) for a, b in pts[1:]], close=True)
+        bar = fb.convert_to_shape()
+        _plain(bar, fill=top)
+        bar.name = name + "-top"
+
+    def mark(self, s, kind, cx, cy, size=0.2, name=None):
+        """Result mark centred on (cx, cy): ○ positive (green circle), △ neutral (amber triangle), × negative (red cross).
+        Drawn as thin outline shapes of one stroke weight, so the 3 marks match in every font and app."""
+        col, lw, k = H[MARKS[kind]], 1.5, size / 2
+        name = name or "mark-" + MARKS[kind]
+        if kind == "○":
+            return self.oval(s, cx - k, cy - k, size, size, line=col, line_w=lw, name=name)
+        if kind == "△":
+            tw, th = size * 1.12, size * 0.98
+            return self.shape(s, MSO_SHAPE.ISOSCELES_TRIANGLE, cx - tw / 2, cy - th / 2 - size * 0.04, tw, th,
+                              line=col, line_w=lw, name=name)
+        k *= 0.9
+        self.line(s, cx - k, cy - k, cx + k, cy + k, col, lw, name=name + "-a")
+        return self.line(s, cx - k, cy + k, cx + k, cy - k, col, lw, name=name + "-b")
+
+    def mark_legend(self, s, *, x=None, y=6.0, labels=("positive", "neutral", "negative"), size=pt(15), color=H["muted"]):
+        """One-line legend "○ positive · △ neutral · × negative" with the marks drawn as in tables. Returns its height."""
+        x = self.X0 if x is None else x
+        h, d = size / 72 * 1.5, size / 72 * 0.95
+        for kind, label in zip(MARKS, labels):
+            self.mark(s, kind, x + d / 2, y + h / 2, d, name="legend-" + MARKS[kind])
+            lw = len(label) * size / 72 * 0.56 + 0.08
+            self.txt(s, label, x=x + d + 0.06, y=y, w=lw, h=h, size=size, color=color, valign="middle",
+                     name="legend-" + MARKS[kind] + "-label")
+            x += d + 0.06 + lw + 0.25
+        return h
 
     def box(self, s, x, y, w, h, kind, name, text=None, **o):
         """Note (blue) / callout (orange): tinted box with a 6px left bar. Pass text to fill it."""
@@ -407,18 +450,45 @@ class Deck:
             self.txt(s, body, x=x + 0.52, y=yy + 0.48, w=w, h=step - 0.52, size=text_size)
 
     def image(self, s, file, *, x=None, y=None, w=8.2, h=5.06, name="image"):
-        """Image, or a labelled placeholder box when the file is missing (so the example deck builds anywhere)."""
+        """Image fitted inside the w x h box at its own aspect ratio (top-aligned, centred across), or a labelled
+        placeholder box when the file is missing (so the example deck builds anywhere). Returns the picture or None."""
         x = self.X0 if x is None else x
         y = self.Y0 if y is None else y
         if file and os.path.exists(file):
-            s.shapes.add_picture(file, _in(x), _in(y), _in(w), _in(h)).name = name
-            return
+            iw, ih = _PptxImage.from_file(file).size
+            fw, fh = (w, w * ih / iw) if w * ih / iw <= h else (h * iw / ih, h)
+            pic = s.shapes.add_picture(file, _in(x + (w - fw) / 2), _in(y), _in(fw), _in(fh))
+            pic.name = name
+            return pic
         self.rect(s, x, y, w, h, fill=H["bg"], line=H["border"], line_w=1, dash=MSO_LINE.DASH, name=name + "-placeholder")
         self.txt(s, f"Diagram: {os.path.basename(file) if file else name}", x=x, y=y, w=w, h=h, align="center", valign="middle",
                  color=H["muted"], size=14)
+        return None
+
+    def diagram(self, s, svg, *, png=None, x=None, y=None, w=8.2, h=5.06, name=None):
+        """SVG diagram embedded as SVG (sharp at any zoom in PowerPoint) over a PNG fallback (Keynote, older Office).
+
+        png defaults to the SVG path with .png: render it with  preview_svg.py <svg> --out <dir> --scale 3.
+        The picture keeps the SVG viewBox aspect ratio inside the w x h box; a missing PNG gives a placeholder."""
+        name = name or os.path.splitext(os.path.basename(svg))[0] + "-diagram"
+        pic = self.image(s, png or os.path.splitext(svg)[0] + ".png", x=x, y=y, w=w, h=h, name=name)
+        if pic is None or not os.path.exists(svg):
+            return pic
+        blob = open(svg, "rb").read()
+        part = Part(PackURI(f"/ppt/media/{name}-{uuid.uuid4().hex[:8]}.svg"), "image/svg+xml", s.part.package, blob)
+        rid = s.part.relate_to(part, RT.IMAGE)
+        blip = pic._element.blipFill.find(qn("a:blip"))
+        blip.append(_xml(f'<a:extLst xmlns:a="{NS_A}"><a:ext uri="{{96DAC541-7B7A-43D3-8B79-37D633B846F1}}">'
+                         '<asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" '
+                         f'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="{rid}"/>'
+                         '</a:ext></a:extLst>'))
+        return pic
 
     def table(self, s, header, rows, *, x=None, y=None, w=None, col_w=None, row_h=0.72, head_h=0.5, size=pt(19), name="table"):
-        """Table with a navy header row and thin row rules; first column bold navy."""
+        """Table with a navy header row and thin row rules; first column bold navy.
+
+        A body cell that is exactly ○, △ or × is drawn as a result mark (see mark()) at the cell's text position;
+        rows that would wrap are made taller from an estimate of the text width, so the marks stay on their row."""
         x = self.X0 if x is None else x
         y = self.Y0 if y is None else y
         w = self.XW if w is None else w
@@ -436,9 +506,22 @@ class Deck:
         col_w = col_w or [w / nc] * nc
         for i, cw in enumerate(col_w):
             tbl.columns[i].width = _in(cw)
-        tbl.rows[0].height = _in(head_h)
-        for r in range(1, nr):
-            tbl.rows[r].height = _in(row_h)
+
+        def need(row, fsize, bold):
+            """Estimated height of a row whose text wraps (Verdana ≈ 0.55 em per character)."""
+            lines = 1
+            for c, t in enumerate(row):
+                text = t if isinstance(t, str) else ""
+                avail = max(col_w[c] - 0.3, 0.1)
+                lines = max(lines, sum(max(1, math.ceil(len(part) * fsize / 72 * 0.55 / avail))
+                                       for part in text.split("\n")))
+            return lines * fsize / 72 * 1.2 + 0.16
+
+        heights = [max(head_h, need(header, pt(20), True))]
+        heights += [max(row_h, need(row, size, False)) for row in rows]
+        for r, rh in enumerate(heights):
+            tbl.rows[r].height = _in(rh)
+        gf.height = _in(sum(heights))
 
         def put(cell, text, *, bold, color, fsize, fill=None, rule=True):
             cell.margin_left = cell.margin_right = _in(0.15)
@@ -458,6 +541,12 @@ class Deck:
             put(tbl.cell(0, c), t, bold=True, color=H["white"], fsize=pt(20), fill=H["navy2"])
         for r, row in enumerate(rows, start=1):
             for c, t in enumerate(row):
+                if isinstance(t, str) and t.strip() in MARKS:
+                    put(tbl.cell(r, c), "", bold=False, color=H["text"], fsize=size)
+                    d = min(size / 72 * 0.95, heights[r] * 0.5)
+                    cx = x + sum(col_w[:c]) + 0.15 + d / 2
+                    self.mark(s, t.strip(), cx, y + sum(heights[:r]) + heights[r] / 2, d, name=f"{name}-r{r}c{c}")
+                    continue
                 put(tbl.cell(r, c), t, bold=c == 0, color=H["navy2"] if c == 0 else H["text"], fsize=size)
         return gf
 
