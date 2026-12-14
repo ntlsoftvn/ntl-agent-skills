@@ -31,9 +31,10 @@ A short, visual proposal deck in the NTL house style, built as a real .pptx with
 
 ## Companion formats
 
-- Keep one content source: the CONTENT block of `build_deck.py`. Generate the HTML slides from it with a script rather than editing numbers by hand in two places.
+- Keep one content source: the CONTENT block of `build_deck.py`. Generate the HTML slides from it with a script rather than editing numbers by hand in two places: copy `examples/html_slides.py` (with `examples/html_slides.css`) next to `build_deck.py` and adapt its `build()` to the slides of the deck. `python3 html_slides.py build_deck.py <out_dir> [diagram_dir] --png` writes one HTML file per slide, `deck.css`, `deck.json` and a preview, and stops on the problems below.
+- Result marks ○ △ × are drawn in the HTML too, as inline SVG of the same colours and stroke as the .pptx, never typed as characters: the glyphs differ per font and viewer (× and ✕ come out lighter or offset next to ○ and △). A viewer that allows only text in `<table>` cells gets mark tables as CSS grids (`.gt`), so each cell can hold its SVG; the legend under the table is drawn the same way.
 - Keep every source (build script, HTML slides, prototype pages, generator scripts) in the output folder, not a temporary folder that may be cleared.
-- Before publishing HTML, check that every tag is closed once (a stray `</div>` can make a slide unreadable in the viewer).
+- Before publishing HTML, check that every tag is closed once (a stray `</div>` can make a slide unreadable in the viewer) and that a slide stays within the viewer's element limit (200 in the claude.ai slides viewer); `html_slides.py` checks both. Look at the published slides in the viewer as well, not only the local preview.
 - A UI prototype shows every page of the scope, sign-in and settings included, grouped by phase with the same phase names and weeks as the deck.
 
 ## Revisions

@@ -5,6 +5,7 @@ diagram_dir holds current.svg, target.svg and platform.svg with a PNG of each re
 d.diagram embeds the SVG over the PNG, and a missing PNG becomes a placeholder box.
 A table cell that is exactly ○, △ or × is drawn as a result mark; d.mark_legend draws the legend line.
 Every money figure carries its currency symbol ($33, not 33 in a "USD" column).
+Its HTML slide version comes from the same CONTENT block: python3 html_slides.py build_or_buy_deck.py <out_dir>.
 All content below is fictional sample text.
 """
 import os
@@ -216,7 +217,7 @@ d.txt(s, T["problems2_note"],
 
 # ---------- Analysis
 s = d.content("Analysis", T["analysis1"])
-d.table(s, ["", "Option", "Approach"], C["options"], col_w=[0.7, 8.6, XW - 9.3], row_h=0.78, size=pt(21))
+d.table(s, ["Key", "Option", "Approach"], C["options"], col_w=[0.7, 8.6, XW - 9.3], row_h=0.78, size=pt(21))
 
 s = d.content("Analysis", T["analysis2"])
 d.table(s, T["analysis2_head"], C["extend"], col_w=[3.4, 1.0, XW - 4.4], row_h=0.56, size=pt(18))
@@ -292,10 +293,10 @@ s = d.content("Plan and cost", T["cost"])
 d.table(s, ["Item", "Per month"], C["cost"], w=5.9, col_w=[4.0, 1.9], row_h=0.38, head_h=0.42, size=pt(16))
 d.txt(s, d.lead("Reference cost: ", C["cost_note"]), x=X0, y=Y0 + 3.15, w=5.9, h=0.6, size=pt(12), color=H["muted"])
 d.box(s, X0, 5.05, 5.9, 0.95, "note", "plan-note")
-d.txt(s, [[{"text": "Along the roadmap", "bold": True, "color": H["navy"]}]] + C["cost_plan"],
+d.txt(s, [[{"text": "Along the plan", "bold": True, "color": H["navy"]}]] + C["cost_plan"],
       x=X0 + 0.25, y=5.07, w=5.5, h=0.9, size=pt(14), valign="middle")
 d.box(s, X0, 6.1, 5.9, 0.55, "callout", "excl", d.lead("Excluded: ", C["cost_excl"]), size=pt(14))
-d.bar_chart(s, title="Cost breakdown per month", fmt='\\$0', **C["chart"])
+d.bar_chart(s, title="Cost breakdown (per month)", fmt='\\$0', **C["chart"])
 
 s = d.content("Assumptions and risks", "Assumptions and key risks")
 d.card(s, X0, Y0, cw2, 5.25, "asm", H["navy2"])
