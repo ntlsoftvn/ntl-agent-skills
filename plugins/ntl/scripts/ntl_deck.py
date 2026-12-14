@@ -76,6 +76,17 @@ def pt(v):
     return v * 0.75
 
 
+TITLE_PT, TITLE_MIN_PT, TITLE_W = 28.5, 21.0, 11.667
+
+
+def title_size(title, width=TITLE_W):
+    """Point size that keeps a content title on one line (bold Verdana ≈ 0.6 em per character), between
+    TITLE_MIN_PT and the layout's TITLE_PT. PowerPoint does not shrink titles, Keynote does: setting the size
+    makes both apps, and the HTML slides (px = 2 × pt on a 1920 px slide), show the same title."""
+    fit = width * 72 / (max(len(title), 1) * 0.6)
+    return max(TITLE_MIN_PT, min(TITLE_PT, round(fit * 2) / 2))
+
+
 def _in(v):
     return Emu(int(round(v * 914400)))
 
@@ -399,6 +410,10 @@ class Deck:
             self.section(sec)
         s = self._new_slide(self.content_layout)
         s.shapes.title.text_frame.text = title
+        size = title_size(title)
+        if size < TITLE_PT:
+            for r in s.shapes.title.text_frame.paragraphs[0].runs:
+                r.font.size = Pt(size)
         self._page += 1
         self.page_no(s, self._page + 1)
         return s
@@ -484,8 +499,9 @@ class Deck:
                          '</a:ext></a:extLst>'))
         return pic
 
-    def table(self, s, header, rows, *, x=None, y=None, w=None, col_w=None, row_h=0.72, head_h=0.5, size=pt(19), name="table"):
+    def table(self, s, header, rows, *, x=None, y=None, w=None, col_w=None, row_h=0.72, head_h=0.5, size=pt(19), pick=None, name="table"):
         """Table with a navy header row and thin row rules; first column bold navy.
+        pick: index of a body row to highlight (orange tint, first cell in orange), e.g. the recommended option.
 
         A body cell that is exactly ○, △ or × is drawn as a result mark (see mark()) at the cell's text position;
         rows that would wrap are made taller from an estimate of the text width, so the marks stay on their row."""
@@ -540,14 +556,16 @@ class Deck:
         for c, t in enumerate(header):
             put(tbl.cell(0, c), t, bold=True, color=H["white"], fsize=pt(20), fill=H["navy2"])
         for r, row in enumerate(rows, start=1):
+            tint = H["orange_tint"] if pick is not None and r - 1 == pick else None
             for c, t in enumerate(row):
                 if isinstance(t, str) and t.strip() in MARKS:
-                    put(tbl.cell(r, c), "", bold=False, color=H["text"], fsize=size)
+                    put(tbl.cell(r, c), "", bold=False, color=H["text"], fsize=size, fill=tint)
                     d = min(size / 72 * 0.95, heights[r] * 0.5)
                     cx = x + sum(col_w[:c]) + 0.15 + d / 2
                     self.mark(s, t.strip(), cx, y + sum(heights[:r]) + heights[r] / 2, d, name=f"{name}-r{r}c{c}")
                     continue
-                put(tbl.cell(r, c), t, bold=c == 0, color=H["navy2"] if c == 0 else H["text"], fsize=size)
+                first = H["orange_text"] if tint else H["navy2"]
+                put(tbl.cell(r, c), t, bold=c == 0, color=first if c == 0 else H["text"], fsize=size, fill=tint)
         return gf
 
     def stats(self, s, items, *, y=4.85, x=None, w=None, gap=px(24)):
@@ -560,14 +578,15 @@ class Deck:
             self.txt(s, v, x=xx, y=y, w=cw, h=0.85, size=pt(48), bold=True, color=H["orange"], valign="bottom")
             self.txt(s, label, x=xx, y=y + 0.9, w=cw, h=0.4, size=pt(20), color=H["navy3"])
 
-    def gantt(self, s, *, weeks=20, block=4, phases=(), x=None, y=None, tx=6.6, tw=5.0, row_h=0.56):
+    def gantt(self, s, *, weeks=20, block=4, phases=(), x=None, y=None, tx=6.6, tw=5.0, row_h=0.56, name_w=3.65, team_label="Team"):
         """Roadmap Gantt: phases [[name, team, from_week, to_week, md, color?, optional?]]; vertical week grid, strong line
         every `block` weeks (labelled W1, W5, ...), MD column on the right. Returns the y below the last row."""
         x = self.X0 if x is None else x
         y = self.Y0 if y is None else y
         wk = tw / weeks
         self.txt(s, "Phase", x=x, y=y, w=2.9, h=0.3, size=11, bold=True, color=H["muted"])
-        self.txt(s, "Proposed team", x=3.85, y=y, w=2.7, h=0.3, size=11, bold=True, color=H["muted"])
+        team_x = x + name_w + 0.1
+        self.txt(s, team_label, x=team_x, y=y, w=tx - team_x - 0.1, h=0.3, size=11, bold=True, color=H["muted"])
         self.txt(s, "MD", x=11.75, y=y, w=0.75, h=0.3, size=11, bold=True, color=H["muted"], align="right")
         for wi in range(1, weeks + 1, block):
             self.txt(s, f"W{wi}", x=tx + (wi - 1) * wk, y=y, w=0.5, h=0.3, size=10, color=H["muted"])
@@ -583,8 +602,8 @@ class Deck:
             yy = y + 0.4 + i * row_h
             c = color or ("F7B48A" if optional else H["navy2"])
             self.hline(s, x, yy + row_h - 0.04, self.XW, H["border"], name=f"row-line-{i}")
-            self.txt(s, name, x=x, y=yy, w=3.0, h=0.5, size=pt(18), bold=not optional, valign="middle", color=H["muted"] if optional else H["navy2"])
-            self.txt(s, team, x=3.85, y=yy, w=2.7, h=0.5, size=pt(17), valign="middle")
+            self.txt(s, name, x=x, y=yy, w=name_w, h=0.5, size=pt(18), bold=not optional, valign="middle", color=H["muted"] if optional else H["navy2"])
+            self.txt(s, team, x=team_x, y=yy, w=tx - team_x - 0.1, h=0.5, size=pt(17), valign="middle")
             self.rounded(s, tx + (a - 1) * wk, yy + 0.11, (b - a + 1) * wk, 0.28, 0.05, fill=c, line=c, name=f"bar-{i}")
             self.txt(s, str(md), x=11.75, y=yy, w=0.75, h=0.5, size=pt(18), bold=True, align="right", valign="middle",
                      color=H["muted"] if optional else H["navy2"])

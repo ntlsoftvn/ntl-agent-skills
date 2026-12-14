@@ -232,7 +232,7 @@ d.mark_legend(s, y=5.95)
 d.txt(s, "Vendor pages checked 12/2026 (Appendix).", x=X0, y=6.3, w=XW, h=0.3, size=pt(15), color=H["muted"])
 
 s = d.content("Analysis", T["analysis4"])
-d.table(s, C["matrix_head"], C["matrix"],
+d.table(s, C["matrix_head"], C["matrix"], pick=len(C["matrix"]) - 1,
         col_w=[2.6, 1.0, 0.85, 1.0, 1.0, 1.75, 1.15, 1.1, XW - 10.45], row_h=0.56, size=pt(17))
 d.mark_legend(s, y=5.9)
 d.txt(s, ["Same basis for every option: 40 buildings, 120 users by year 2; licence and running cost over 3 years",

@@ -17,11 +17,11 @@ import ntl_deck as ntl
 d = ntl.create_deck(project=..., doc_type="Proposal", version="2.0", date="10/2026", total=11)
 d.cover(title=..., subtitle=...)                   # navy cover, white NTL logo, triangles, kicker, version line (logo=False to omit)
 d.agenda([("Summary", 3), ...])                    # numbered agenda with page numbers
-s = d.content("Section", "Slide title")            # title + orange rule + footer + "N / total"
+s = d.content("Section", "Slide title")            # title + orange rule + footer + "N / total"; a long title is set smaller (ntl.title_size) so it stays on 1 line in PowerPoint and Keynote alike
 d.txt(s, text, x=, y=, w=, h=, size=, bold=, color=, align=, valign=, space_after=)
 d.card(s, x, y, w, h, name, top)   d.box(s, x, y, w, h, "note"|"callout", name, text)
 d.lead("Label: ", "rest")   d.bullets([...])   d.numbered(s, [(title, text), ...])   d.image(s, file, x=, y=, w=, h=)
-d.table(s, header, rows, col_w=[...])   d.stats(s, [(value, label), ...])   d.gantt(s, weeks=, block=, phases=)
+d.table(s, header, rows, col_w=[...], pick=i)   d.stats(s, [(value, label), ...])   d.gantt(s, weeks=, block=, phases=, name_w=, team_label=)
 d.bar_chart(s, labels=, values=, title=)   d.icon_circle(s, png, x, y, dia)   d.save(out)
 d.rect / d.rounded / d.oval / d.hline / d.line   # primitives, all with name= for the object name
 ```

@@ -39,7 +39,7 @@ The public website uses a brighter blue (`0C5ADB`, `0C1BAE`); documents do not.
 
 ## Fonts
 
-DejaVu Sans and DejaVu Sans Mono (`PLUGIN/assets/fonts/`, licence in the same folder). In Office files use **Verdana** as the stand-in (same Bitstream Vera design, ships with Office).
+DejaVu Sans and DejaVu Sans Mono (`PLUGIN/assets/fonts/`, licence in the same folder). In Office files use **Verdana** as the stand-in (same Bitstream Vera design, ships with Office). HTML made to match a deck (its HTML slide version) lists Verdana first and DejaVu Sans second, so both show the same letters.
 
 ## Layout
 

@@ -1,7 +1,7 @@
-section { padding: 84px 120px 120px; background: #FFFFFF; color: #1E2637; font-family: 'DejaVu Sans', Verdana, sans-serif; }
-table { font-family: 'DejaVu Sans', Verdana, sans-serif; }
-h1, h2, h3 { font-family: 'DejaVu Sans', Verdana, sans-serif; margin: 0; }
-h2 { font-size: 52px; line-height: 1.15; font-weight: 700; color: #1F396D; }
+section { padding: 84px 120px 120px; background: #FFFFFF; color: #1E2637; font-family: Verdana, 'DejaVu Sans', sans-serif; }
+table { font-family: Verdana, 'DejaVu Sans', sans-serif; }
+h1, h2, h3 { font-family: Verdana, 'DejaVu Sans', sans-serif; margin: 0; }
+h2 { font-size: 57px; line-height: 1.15; font-weight: 700; color: #1F396D; }
 .rule { width: 126px; height: 6px; background: #F16D22; margin: 18px 0 36px; }
 h3 { font-size: 30px; line-height: 1.25; font-weight: 700; color: #1F396D; }
 p, li, td, th { font-size: 26px; line-height: 1.4; }
@@ -13,9 +13,9 @@ p, li, td, th { font-size: 26px; line-height: 1.4; }
 .cover .tri2 { position: absolute; right: 0; bottom: 0; width: 520px; height: 480px; display: block; }
 .cover .logo { position: absolute; left: 120px; top: 64px; width: 190px; height: auto; }
 .cover .kicker { position: absolute; left: 120px; top: 240px; font-size: 22px; letter-spacing: 8px; color: #DCE3F0; margin: 0; }
-.cover h1 { position: absolute; left: 120px; top: 300px; width: 1100px; font-size: 87px; line-height: 1.1; color: #FFFFFF; font-weight: 700; }
+.cover h1 { position: absolute; left: 120px; top: 300px; width: 1300px; font-size: 87px; line-height: 1.1; color: #FFFFFF; font-weight: 700; }
 .cover .crule { position: absolute; left: 120px; top: 520px; width: 126px; height: 6px; background: #F16D22; }
-.cover .sub { position: absolute; left: 120px; top: 560px; width: 1150px; font-size: 34px; line-height: 1.35; color: #DCE3F0; margin: 0; }
+.cover .sub { position: absolute; left: 120px; top: 560px; width: 1300px; font-size: 34px; line-height: 1.35; color: #DCE3F0; margin: 0; }
 .cover .ver { position: absolute; left: 120px; bottom: 72px; font-size: 22px; color: #DCE3F0; margin: 0; }
 .cover .ver b { color: #FFFFFF; }
 .agenda { margin-top: 20px; }
@@ -96,21 +96,29 @@ a { color: #C9520F; }
 .phs .card ul { padding-left: 26px; }
 .phs .card li { font-size: 22px; line-height: 1.35; margin-bottom: 6px; }
 
-.gt { display: grid; background: #D5DBE7; row-gap: 2px; padding-bottom: 2px; font-family: 'DejaVu Sans', Verdana, sans-serif; }
-.gt p { margin: 0; background: #FFFFFF; padding: 12px 16px; font-size: 24px; line-height: 1.35; color: #1E2637; }
-.gt p.h { background: #1F396D; color: #FFFFFF; font-weight: 700; font-size: 24px; }
+.gt { font-family: Verdana, 'DejaVu Sans', sans-serif; }
+.gt .r { display: grid; align-items: center; justify-items: center; border-bottom: 2px solid #D5DBE7; }
+.gt .r > p { justify-self: stretch; margin: 0; padding: 12px 16px; font-size: 24px; line-height: 1.35; color: #1E2637; }
+.gt .r.h { background: #1F396D; border-bottom: 0; align-items: start; }
+.gt .r.h > p { color: #FFFFFF; font-weight: 700; }
 .gt p.k { font-weight: 700; color: #1F396D; }
 .gt p.c { text-align: center; }
-.gt .m { background: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 8px 0; }
-.gt .pk, .gt p.pk { background: #FDE7D9; }
-.gt p.k.pk { color: #C9520F; }
+.gt .r.pk { background: #FDE7D9; }
+.gt .r.pk p.k { color: #C9520F; }
 .lg { display: flex; align-items: center; gap: 24px; margin-top: 16px; }
 .lg .li { display: flex; align-items: center; gap: 8px; }
 .lg p { font-size: 22px; color: #667085; margin: 0; }
-.split .dg { width: 1150px; flex-shrink: 0; height: auto; }
+.split .dg { width: 1180px; height: 690px; object-fit: contain; object-position: left top; flex-shrink: 0; }
 .split .side { flex: 1; }
 .dg.ph { height: 640px; border: 2px dashed #D5DBE7; display: flex; align-items: center; justify-content: center; }
 .dg.ph p { color: #667085; }
 .sum { margin-top: 40px; }
 .pts { margin-top: 56px; }
 .cols4, .phs, .cols2 { margin-top: 32px; }
+.grow.opt .gname { font-weight: 400; color: #667085; }
+.grow.opt .gmd { color: #667085; }
+.split .side .steps { gap: 28px; }
+.split .side .dot { width: 44px; height: 44px; font-size: 21px; }
+.split .side .step { gap: 16px; }
+.split .side .step h3 { font-size: 25px; margin-bottom: 2px; }
+.split .side .step p { font-size: 21px; }

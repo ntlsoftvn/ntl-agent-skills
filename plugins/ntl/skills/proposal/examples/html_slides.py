@@ -4,7 +4,9 @@ Reads C and TITLES from the CONTENT block (never a second copy of the numbers) a
     out_dir/deck.css, out_dir/slides/<id>.html (one <section> per slide), out_dir/deck.json (order, sections),
     out_dir/img/ (logo, diagram PNGs), out_dir/index.html (all slides with the DejaVu fonts, for a local check).
 Result marks ○ △ × are drawn as inline SVG, never typed: glyphs differ per font and viewer. A slide viewer that allows
-only text in <table> cells gets mark tables as CSS grids (.gt), so each cell can hold an SVG.
+only text in <table> cells gets mark tables as one CSS grid per row (.gt .r) with each SVG straight in its cell: no
+wrapper per mark (keeps a 9-column matrix under 200 elements) and no SVG sized from its cell (the claude.ai viewer
+draws those at the top left). Titles use ntl.title_size, as in the .pptx; text is Verdana first, as in the .pptx.
 --png renders index.html with Chrome headless into out_dir/preview/ (one PNG per slide and a contact sheet with Pillow).
 Every slide is checked: tags closed once, at most 200 elements, no mark typed as a character.
 All content is the fictional sample text of build_or_buy_deck.py.
@@ -62,19 +64,18 @@ def legend(extra=""):
 
 
 def grid(head, rows, cols, pick=None, left=(0,)):
-    """Table as a CSS grid: a cell that is exactly ○, △ or × becomes a drawn mark."""
-    out = [f'<div class="gt" style="grid-template-columns:{cols}">']
-    out += [f'<p class="h{"" if j in left else " c"}">{e(h)}</p>' for j, h in enumerate(head)]
-    for i, row in enumerate(rows):
-        pk = " pk" if i == pick else ""
-        for j, v in enumerate(row):
-            if v in MARK:
-                out.append(f'<div class="m{pk}">{mark(v)}</div>')
+    """Table as rows of CSS grids: a cell that is exactly ○, △ or × becomes a drawn mark, with no wrapper element."""
+    def row(cells, cls):
+        out = []
+        for j, v in enumerate(cells):
+            if v in MARK and cls != "r h":
+                out.append(mark(v))
             else:
-                cls = ("k" if j == 0 else "") + ("" if j in left or j == len(row) - 1 else " c") + pk
-                out.append(f'<p class="{cls.strip()}">{e(v)}</p>' if cls.strip() else f"<p>{e(v)}</p>")
-    out.append("</div>")
-    return "".join(out)
+                c = ("k" if j == 0 and cls != "r h" else "") + ("" if j in left else " c")
+                out.append(f'<p class="{c.strip()}">{e(v)}</p>' if c.strip() else f"<p>{e(v)}</p>")
+        return f'<div class="{cls}" style="grid-template-columns:{cols}">{"".join(out)}</div>'
+    return ('<div class="gt">' + row(head, "r h")
+            + "".join(row(r, "r pk" if i == pick else "r") for i, r in enumerate(rows)) + "</div>")
 
 
 def table(head, rows, widths=(), cls=""):
@@ -161,7 +162,8 @@ def build(C, T, img_dir, out_dir):
         name, team, w0, w1, md = ph[:5]
         col = ph[5] if len(ph) > 5 and ph[5] else ntl.H["navy2"]
         col = "#F9B98F" if len(ph) > 6 and ph[6] else "#" + col
-        rows.append(f'<div class="grow"><p class="gname">{e(name)}</p><p class="gteam">{e(team)}</p><div class="gtrack">'
+        opt = " opt" if len(ph) > 6 and ph[6] else ""
+        rows.append(f'<div class="grow{opt}"><p class="gname">{e(name)}</p><p class="gteam">{e(team)}</p><div class="gtrack">'
                     f'<div style="width:{100 * (w0 - 1) / weeks:.2f}%"></div><div class="gbar" style="width:{100 * (w1 - w0 + 1) / weeks:.2f}%;background:{col}"></div>'
                     f'</div><p class="gmd">{md}</p></div>')
     S.append(("plan", "Plan and cost", T["roadmap"],
@@ -209,7 +211,9 @@ def build(C, T, img_dir, out_dir):
             continue
         if sid == "agenda":
             body = f'<div class="agenda">{ag}</div>'
-        slides[sid] = (f'<section id="{sid}">\n<h2>{e(title)}</h2>\n<div class="rule"></div>\n{body}\n'
+        size = 2 * ntl.title_size(title)
+        h2 = f'<h2 style="font-size:{size:g}px">' if size < 2 * ntl.TITLE_PT else "<h2>"
+        slides[sid] = (f'<section id="{sid}">\n{h2}{e(title)}</h2>\n<div class="rule"></div>\n{body}\n'
                        f'<div class="foot">{foot}<p class="pg">{i} / {total_n}</p></div>\n</section>\n')
 
     sections, order = {}, [s[0] for s in S]
