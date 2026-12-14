@@ -37,5 +37,7 @@ Rules settled over several review rounds with NTL readers. They apply to decks, 
 ## Consistency
 
 - The document and its source data (estimate workbook, design doc) must agree. After every change, re-check every number that appears more than once (summary stats, roadmap totals, cost slide) and the cross-references (agenda page numbers, `N / total`, "Hình N").
+- Check that numbers agree in meaning, not only in value: a total is not below one of its parts, and the explanation next to a figure matches it.
+- Tables have no empty header cells; merge or fill them.
 - When a wording or naming decision changes in one deliverable, apply it to the companion deliverables too (deck ↔ workbook).
 - Report what was changed, what was checked and what was not.

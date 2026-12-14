@@ -16,6 +16,7 @@ Architecture overviews, process flows and concept figures for any NTL document. 
 - Orange marks the one thing to notice (the key step, the new component, the risk zone). Everything else is navy or neutral.
 - Boxes `rx="8"` (group containers `rx="10"`). Arrows: `<marker id="ah-<HEX>" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#<HEX>"/></marker>` in the file's own `<defs>`, stroke ≈ 1.6. Dashed lines for optional or legacy paths.
 - Sizing text: DejaVu Sans is wide — estimate ≈ 0.6 × font size per character (≈ 0.65 bold) and keep ≥ 8 units of padding inside boxes; Vietnamese diacritics need ≥ 4 units vertically.
+- When a diagram mixes existing and new parts, add a legend: navy = existing, orange = new.
 - A note about one box goes inside that box (a second, muted line), not as a floating note beside it.
 - Architecture diagrams: high level (one box per service or group), label every arrow with what flows ("pull jobs (TLS)"), put a one-line legend or note for anything not obvious (e.g. "provider not fixed yet").
 

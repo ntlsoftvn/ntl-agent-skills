@@ -9,6 +9,8 @@
 - The total **excludes** waiting time (cloud contract, hardware delivery, approvals) and PM/BrSE unless the user includes them. Say so.
 - Scope split: **core** (needed to go live) and **extras** (hypercare, DR drill, autoscaling, WAF rule set…). Label them "Extras", not "optional extras". Hypercare is shown in the Gantt as an extra row in a lighter colour.
 - Phase MD on the roadmap add up exactly to the core total; the extras row shows "extra" (or its MD) and the callout gives both.
+- The plan section is called "Plan", not "Roadmap": a timeline with weeks, team and MD per phase, estimated for the team size the user gives ("1 engineer").
+- Effort in MD and MM on every slide that shows it.
 - Time to go-live in weeks and roughly in months ("~4 months / 17 weeks"); W = week from kick-off.
 
 ## Phases
@@ -30,6 +32,9 @@
 - Exclusions in an orange callout, e.g. "GPU excluded: separate purchase; GPU prices are volatile now."
 - When the customer already runs similar internal tools, deploy the new one the same way (read their infrastructure code: hosting, access control, database, deploy pipeline) and cost that set-up. Describe it generically ("deployed like <customer>'s existing internal tools"), never by the internal tool's name. On a shared database cluster: own database and user, with a risk line on load.
 - When the schedule changes, recompute the cost during the project.
+- When the proposal also lowers running cost, show the current cost (from the bill, with its month) and the cost after the change side by side: per option in the analysis (sub-columns "current" and "optimised") and as current → new on the cost slide.
+- Compare options on the same basis (same sizing, e.g. 1 instance each, no HA) and state that basis once under the table.
+- Check that cost figures make sense together: a combination never costs less than one of its parts, and two engines do not cost the same as one unless the slide says why.
 - Lean by default: estimate the architecture that is chosen, not scale-up or optional add-on variants; mention that it scales without redesign.
 
 ## Wording for the PO reader
@@ -44,6 +49,10 @@
 ## Analysis
 
 - Consider extending the tool the customer already uses before building new, and show its weaknesses with evidence (codebase size, upstream release pace, paid features), not opinion.
+- Mark each measured or qualitative result in an analysis table with ○ positive · △ neutral · × negative (legend wording exactly so, coloured). Judge each cell on its own: a result with a warning is still △ or ×, not ○. Cost cells and cost slides carry numbers only, no marks.
+- Name the metric exactly ("p95 latency", "trip time"). A metric not measured for one option reads "Not measured" in its cell; never drop the row or column.
+- Include every alternative the reader has mentioned (a product they asked about), with the limitation that rules it out stated in its row.
+- Short option names: a letter plus a short name ("C · Open source, self-hosted"); no internal variant codes ("B-V").
 - A vendor without a public price is "price on request" or "pricing not published"; never estimate it.
 
 ## Deliverables
