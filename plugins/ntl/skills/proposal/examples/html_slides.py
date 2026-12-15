@@ -3,12 +3,12 @@
 Reads C and TITLES from the CONTENT block (never a second copy of the numbers) and writes:
     out_dir/deck.css, out_dir/slides/<id>.html (one <section> per slide), out_dir/deck.json (order, sections),
     out_dir/img/ (logo, diagram PNGs), out_dir/index.html (all slides with the DejaVu fonts, for a local check).
-Result marks ○ △ × are drawn as inline SVG, never typed: glyphs differ per font and viewer. A slide viewer that allows
-only text in <table> cells gets mark tables as one CSS grid per row (.gt .r) with each SVG straight in its cell: no
-wrapper per mark (keeps a 9-column matrix under 200 elements) and no SVG sized from its cell (the claude.ai viewer
-draws those at the top left). Titles use ntl.title_size, as in the .pptx; text is Verdana first, as in the .pptx.
+Result marks are typed as 〇 △ ✕ in their colours, with the per-mark sizes of the .pptx (ntl.MARK_SCALE: △ is set
+larger so the 3 look the same size). A slide viewer that allows only text in <table> cells gets mark tables as one CSS
+grid per row (.gt .r) with each mark a <p> straight in its cell (keeps a 9-column matrix under 200 elements).
+Titles use ntl.title_size, as in the .pptx; text is Verdana first, as in the .pptx.
 --png renders index.html with Chrome headless into out_dir/preview/ (one PNG per slide and a contact sheet with Pillow).
-Every slide is checked: tags closed once, at most 200 elements, no mark typed as a character.
+Every slide is checked: tags closed once, at most 200 elements, no old mark spelling (○ × instead of 〇 ✕).
 All content is the fictional sample text of build_or_buy_deck.py.
 """
 import html
@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
 import ntl_deck as ntl  # noqa: E402
 
 H = {k: "#" + v for k, v in ntl.H.items()}
-MARK = {"○": "positive", "△": "neutral", "×": "negative"}
+MARK = ntl.MARKS  # 〇 positive, △ neutral, ✕ negative
 MAX_ELEMENTS = 200
 
 
@@ -47,15 +47,10 @@ def e(text):
 
 
 def mark(kind, px=28):
+    kind = ntl.MARK_ALIASES.get(kind, kind)
     label = MARK[kind]
-    col = H[label]
-    if kind == "○":
-        body = f'<circle cx="14" cy="14" r="10" fill="none" stroke="{col}" stroke-width="2.5"/>'
-    elif kind == "△":
-        body = f'<path d="M14 3.5 L25.5 23.5 L2.5 23.5 Z" fill="none" stroke="{col}" stroke-width="2.5" stroke-linejoin="round"/>'
-    else:
-        body = f'<path d="M6 6 L22 22 M22 6 L6 22" fill="none" stroke="{col}" stroke-width="2.5" stroke-linecap="round"/>'
-    return f'<svg aria-label="{label}" width="{px}" height="{px}" viewBox="0 0 28 28">{body}</svg>'
+    size = round(px * ntl.MARK_SCALE[kind], 1)
+    return f'<p class="mk" aria-label="{label}" style="color:{H[label]};font-size:{size}px">{kind}</p>'
 
 
 def legend(extra=""):
@@ -64,11 +59,11 @@ def legend(extra=""):
 
 
 def grid(head, rows, cols, pick=None, left=(0,)):
-    """Table as rows of CSS grids: a cell that is exactly ○, △ or × becomes a drawn mark, with no wrapper element."""
+    """Table as rows of CSS grids: a cell that is exactly 〇, △ or ✕ becomes a coloured mark, with no wrapper element."""
     def row(cells, cls):
         out = []
         for j, v in enumerate(cells):
-            if v in MARK and cls != "r h":
+            if ntl.MARK_ALIASES.get(v, v) in MARK and cls != "r h":
                 out.append(mark(v))
             else:
                 c = ("k" if j == 0 and cls != "r h" else "") + ("" if j in left else " c")
@@ -248,9 +243,9 @@ class Check(HTMLParser):
             self.errors.append(f"unexpected </{tag}>")
 
     def handle_data(self, data):
-        bad = set(data) & (set(MARK) | {"✕", "✗", "◯"})
+        bad = set(data) & set(ntl.MARK_ALIASES)
         if bad:
-            self.errors.append("mark typed as text: " + "".join(sorted(bad)))
+            self.errors.append("old mark spelling (use 〇 △ ✕): " + "".join(sorted(bad)))
 
 
 def check(slides):

@@ -47,13 +47,20 @@ from pptx.parts.image import Image as _PptxImage
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import svg_arrows  # noqa: E402
+
 H = dict(
     navy="14264A", navy2="1F396D", navy3="3B5690", orange="F16D22", orange_text="C9520F",
     bg="F1F4FA", border="D5DBE7", text="1E2637", muted="667085", orange_tint="FDE7D9", note_bg="E9EEF7",
     white="FFFFFF", cover_text="C9D3E6", cover_sub="DCE3F0", grid="B8C2D6", grid_minor="E3E8F1",
     positive="1E8E3E", neutral="D99A00", negative="D93025",
 )
-MARKS = {"○": "positive", "△": "neutral", "×": "negative"}  # result marks, drawn as shapes (glyphs differ per font)
+MARKS = {"〇": "positive", "△": "neutral", "✕": "negative"}  # result marks, typed as these characters
+MARK_ALIASES = {"○": "〇", "◯": "〇", "×": "✕", "✗": "✕"}  # older spellings, written as the marks above
+MARK_FONT = "MS Gothic"  # has 〇 and △ in every Office; the app falls back for ✕ on its own
+MARK_SCALE = {"〇": 1.0, "△": 1.1, "✕": 1.15}  # per-mark size so the 3 look the same size (checked in Keynote)
+MARK_IN_TABLE = 1.3  # marks in table cells are this much larger than the cell text, so they read at a glance
 FONT = "Verdana"  # stand-in for DejaVu Sans (same Bitstream Vera design, ships with Office)
 W, HT = 13.333, 7.5
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
@@ -141,6 +148,10 @@ def _fill_text(tf, content, *, size, color, bold=False, font=FONT, align="left",
             run.text = r["text"]
             f = run.font
             f.name = r.get("font", font)
+            if "font" in r:  # East Asian characters (〇) take the ea font slot
+                rpr = run._r.get_or_add_rPr()
+                rpr.append(_xml(f'<a:ea xmlns:a="{NS_A}" typeface="{r["font"]}"/>'))
+                rpr.append(_xml(f'<a:sym xmlns:a="{NS_A}" typeface="{r["font"]}"/>'))
             f.size = Pt(r.get("size", size))
             f.bold = r.get("bold", bold)
             f.color.rgb = _rgb(r.get("color", color))
@@ -297,8 +308,9 @@ class Deck:
     def rect(self, s, x, y, w, h, **o):
         return self.shape(s, MSO_SHAPE.RECTANGLE, x, y, w, h, **o)
 
-    def rounded(self, s, x, y, w, h, radius, **o):
-        return self.shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, radius=radius, **o)
+    def rounded(self, s, x, y, w, h, radius=None, **o):
+        """Kept for old build scripts: NTL shapes have square corners, so this draws a plain rectangle."""
+        return self.rect(s, x, y, w, h, **o)
 
     def oval(self, s, x, y, w, h, **o):
         return self.shape(s, MSO_SHAPE.OVAL, x, y, w, h, **o)
@@ -331,45 +343,31 @@ class Deck:
     # ---- NTL components
 
     def card(self, s, x, y, w, h, name, top=H["navy2"], bg=H["bg"]):
-        """Light background, 1px border, 6px top bar (navy, or orange for emphasis), radius 12px.
+        """Light background, 1px border, 6px top bar (navy, or orange for emphasis), square corners."""
+        self.rect(s, x, y, w, h, fill=bg, line=H["border"], name=name)
+        self.rect(s, x, y, w, px(6), fill=top, line=top, name=name + "-top")
 
-        The bar is the top slice of the card's own rounded outline, with no outline of its own and no mask shape over
-        the card, so no seam or second rule shows under it."""
-        r, t = px(12), px(6)
-        self.rounded(s, x, y, w, h, r, fill=bg, line=H["border"], name=name)
-        left = [(r - math.sqrt(max(r * r - (r - yy) ** 2, 0)), yy) for yy in (t - t * k / 8 for k in range(9))]
-        pts = left + [(w - a, b) for a, b in reversed(left)]
-        fb = s.shapes.build_freeform(_in(x + pts[0][0]), _in(y + pts[0][1]), scale=1.0)
-        fb.add_line_segments([(_in(x + a), _in(y + b)) for a, b in pts[1:]], close=True)
-        bar = fb.convert_to_shape()
-        _plain(bar, fill=top)
-        bar.name = name + "-top"
+    @staticmethod
+    def mark_run(kind, size):
+        """Run dict for a result mark: 〇 positive (green), △ neutral (amber, set larger), ✕ negative (red)."""
+        kind = MARK_ALIASES.get(kind, kind)
+        return {"text": kind, "color": H[MARKS[kind]], "size": size * MARK_SCALE[kind], "font": MARK_FONT, "bold": False}
 
     def mark(self, s, kind, cx, cy, size=0.2, name=None):
-        """Result mark centred on (cx, cy): ○ positive (green circle), △ neutral (amber triangle), × negative (red cross).
-        Drawn as thin outline shapes of one stroke weight, so the 3 marks match in every font and app."""
-        col, lw, k = H[MARKS[kind]], 1.5, size / 2
-        name = name or "mark-" + MARKS[kind]
-        if kind == "○":
-            return self.oval(s, cx - k, cy - k, size, size, line=col, line_w=lw, name=name)
-        if kind == "△":
-            tw, th = size * 1.12, size * 0.98
-            return self.shape(s, MSO_SHAPE.ISOSCELES_TRIANGLE, cx - tw / 2, cy - th / 2 - size * 0.04, tw, th,
-                              line=col, line_w=lw, name=name)
-        k *= 0.9
-        self.line(s, cx - k, cy - k, cx + k, cy + k, col, lw, name=name + "-a")
-        return self.line(s, cx - k, cy + k, cx + k, cy - k, col, lw, name=name + "-b")
+        """Result mark typed as its character, centred on (cx, cy); size is the mark height in inches."""
+        kind = MARK_ALIASES.get(kind, kind)
+        fs = size * 72
+        return self.txt(s, [[self.mark_run(kind, fs)]], x=cx - size, y=cy - size, w=2 * size, h=2 * size,
+                        size=fs, align="center", valign="middle", name=name or "mark-" + MARKS[kind])
 
     def mark_legend(self, s, *, x=None, y=6.0, labels=("positive", "neutral", "negative"), size=pt(15), color=H["muted"]):
-        """One-line legend "○ positive · △ neutral · × negative" with the marks drawn as in tables. Returns its height."""
+        """One-line legend "〇 positive · △ neutral · ✕ negative", marks in their colours. Returns its height."""
         x = self.X0 if x is None else x
-        h, d = size / 72 * 1.5, size / 72 * 0.95
-        for kind, label in zip(MARKS, labels):
-            self.mark(s, kind, x + d / 2, y + h / 2, d, name="legend-" + MARKS[kind])
-            lw = len(label) * size / 72 * 0.56 + 0.08
-            self.txt(s, label, x=x + d + 0.06, y=y, w=lw, h=h, size=size, color=color, valign="middle",
-                     name="legend-" + MARKS[kind] + "-label")
-            x += d + 0.06 + lw + 0.25
+        h = size / 72 * 1.6
+        runs = []
+        for i, (kind, label) in enumerate(zip(MARKS, labels)):
+            runs += [self.mark_run(kind, size), {"text": " " + label + ("    " if i < 2 else "")}]
+        self.txt(s, [runs], x=x, y=y, w=self.XW, h=h, size=size, color=color, valign="middle", name="mark-legend")
         return h
 
     def box(self, s, x, y, w, h, kind, name, text=None, **o):
@@ -484,12 +482,13 @@ class Deck:
         """SVG diagram embedded as SVG (sharp at any zoom in PowerPoint) over a PNG fallback (Keynote, older Office).
 
         png defaults to the SVG path with .png: render it with  preview_svg.py <svg> --out <dir> --scale 3.
+        Marker arrowheads are redrawn as triangles (svg_arrows.expand) before embedding.
         The picture keeps the SVG viewBox aspect ratio inside the w x h box; a missing PNG gives a placeholder."""
         name = name or os.path.splitext(os.path.basename(svg))[0] + "-diagram"
         pic = self.image(s, png or os.path.splitext(svg)[0] + ".png", x=x, y=y, w=w, h=h, name=name)
         if pic is None or not os.path.exists(svg):
             return pic
-        blob = open(svg, "rb").read()
+        blob = svg_arrows.expand(open(svg, encoding="utf-8").read()).encode("utf-8")  # PowerPoint/WPS ignore marker orient
         part = Part(PackURI(f"/ppt/media/{name}-{uuid.uuid4().hex[:8]}.svg"), "image/svg+xml", s.part.package, blob)
         rid = s.part.relate_to(part, RT.IMAGE)
         blip = pic._element.blipFill.find(qn("a:blip"))
@@ -503,8 +502,8 @@ class Deck:
         """Table with a navy header row and thin row rules; first column bold navy.
         pick: index of a body row to highlight (orange tint, first cell in orange), e.g. the recommended option.
 
-        A body cell that is exactly ○, △ or × is drawn as a result mark (see mark()) at the cell's text position;
-        rows that would wrap are made taller from an estimate of the text width, so the marks stay on their row."""
+        A body cell that is exactly 〇, △ or ✕ (or ○, ×) is written as a coloured result mark (see mark_run());
+        rows that would wrap are made taller from an estimate of the text width."""
         x = self.X0 if x is None else x
         y = self.Y0 if y is None else y
         w = self.XW if w is None else w
@@ -558,11 +557,8 @@ class Deck:
         for r, row in enumerate(rows, start=1):
             tint = H["orange_tint"] if pick is not None and r - 1 == pick else None
             for c, t in enumerate(row):
-                if isinstance(t, str) and t.strip() in MARKS:
-                    put(tbl.cell(r, c), "", bold=False, color=H["text"], fsize=size, fill=tint)
-                    d = min(size / 72 * 0.95, heights[r] * 0.5)
-                    cx = x + sum(col_w[:c]) + 0.15 + d / 2
-                    self.mark(s, t.strip(), cx, y + sum(heights[:r]) + heights[r] / 2, d, name=f"{name}-r{r}c{c}")
+                if isinstance(t, str) and MARK_ALIASES.get(t.strip(), t.strip()) in MARKS:
+                    put(tbl.cell(r, c), [[self.mark_run(t.strip(), size * MARK_IN_TABLE)]], bold=False, color=H["text"], fsize=size, fill=tint)
                     continue
                 first = H["orange_text"] if tint else H["navy2"]
                 put(tbl.cell(r, c), t, bold=c == 0, color=first if c == 0 else H["text"], fsize=size, fill=tint)
@@ -604,7 +600,7 @@ class Deck:
             self.hline(s, x, yy + row_h - 0.04, self.XW, H["border"], name=f"row-line-{i}")
             self.txt(s, name, x=x, y=yy, w=name_w, h=0.5, size=pt(18), bold=not optional, valign="middle", color=H["muted"] if optional else H["navy2"])
             self.txt(s, team, x=team_x, y=yy, w=tx - team_x - 0.1, h=0.5, size=pt(17), valign="middle")
-            self.rounded(s, tx + (a - 1) * wk, yy + 0.11, (b - a + 1) * wk, 0.28, 0.05, fill=c, line=c, name=f"bar-{i}")
+            self.rect(s, tx + (a - 1) * wk, yy + 0.11, (b - a + 1) * wk, 0.28, fill=c, line=c, name=f"bar-{i}")
             self.txt(s, str(md), x=11.75, y=yy, w=0.75, h=0.5, size=pt(18), bold=True, align="right", valign="middle",
                      color=H["muted"] if optional else H["navy2"])
         return y + 0.4 + len(phases) * row_h

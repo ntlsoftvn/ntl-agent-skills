@@ -45,18 +45,24 @@
 - No people's names (honorifics included), internal tool or team names, review labels ("Fixed:"), bare requirement codes without their label, or notes on how NTL works internally (AI tools, review rounds).
 - Production figures (counts, ratios, durations queried from live data) appear only on one evidence slide with the date of the query; titles, KPIs and the roadmap use qualitative wording or "baseline measured in W1–W4".
 - Keep internal iteration names out ("Lean architecture", not "Lean+").
+- One product name for what is built; a first phase is "<Product> · Phase 1: <part>", not a second platform name.
+- Formal register: "current state", "currently", not "today".
 
 ## Analysis
 
 - Consider extending the tool the customer already uses before building new, and show its weaknesses with evidence (codebase size, upstream release pace, paid features), not opinion.
-- Mark each measured or qualitative result in an analysis table with ○ positive · △ neutral · × negative (legend wording exactly so, coloured). Put the bare mark in its cell and draw the legend with `d.mark_legend`: `d.table` draws the marks as shapes of one stroke weight, because the glyphs ○ △ × differ in size and weight in every font. Judge each cell on its own: a result with a warning is still △ or ×, not ○. Cost cells and cost slides carry numbers only, no marks.
+- Mark each measured or qualitative result in an analysis table with 〇 positive · △ neutral · ✕ negative (legend wording exactly so, coloured). Put the bare mark in its cell and write the legend with `d.mark_legend`; `d.table` sets each mark in its colour, △ a little larger so the 3 look the same size. Judge each cell on its own: a result with a warning is still △ or ✕, not 〇. Cost cells and cost slides carry numbers only, no marks.
 - Name the metric exactly ("p95 latency", "trip time"). A metric not measured for one option reads "Not measured" in its cell; never drop the row or column.
 - Include every alternative the reader has mentioned (a product they asked about), with the limitation that rules it out stated in its row.
 - Short option names: a letter plus a short name ("C · Open source, self-hosted"); no internal variant codes ("B-V").
 - A vendor without a public price is "price on request" or "pricing not published"; never estimate it.
+- A matrix of options or products × requirements is the core of the analysis: give each mark a 2–5 word reason in its cell ("✕ no frame link") so the reader does not need the slides around it; move long option descriptions to the appendix or the analysis workbook.
+- Requirement fit uses the rating rules in `analysis.md` (〇 meets · △ partly, can be extended in-house, open source only · ✕ does not meet, closed source that only partly meets · – not published), with that legend; measured results keep 〇 positive · △ neutral · ✕ negative.
+- Rate the tool the customer already uses as the edition they run, and open-source and paid editions of a product separately.
+- Answer "why not buy" and "why not fork the open-source tool" before the reader asks (`analysis.md`).
 
 ## Deliverables
 
-- File name `<Project_Words_In_Title_Case>_Proposal_v<X.Y>.pptx`; the cover shows the same name (title case) and version. Companion workbook: `<Project…>_Estimate_v<X.Y>.xlsx`, same version.
+- File name `<Project_Words_In_Title_Case>_Proposal_v<X.Y>.pptx`; the cover shows the same name (title case) and version. Companion workbooks: `<Project…>_Estimate_v<X.Y>.xlsx`, `<Project…>_Analysis_v<X.Y>.xlsx`, same version, styled as in `PLUGIN/references/xlsx.md`.
 - Companion formats (an HTML slide version, a UI prototype) follow the deck: same numbers, phase names, weeks and wording. After a change, update all of them in the same round and say which were updated.
 - When the deck changes wording, names or numbers, update the companion workbook the same way (and the reverse), then re-check both.

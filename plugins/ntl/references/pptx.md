@@ -23,15 +23,15 @@ d.card(s, x, y, w, h, name, top)   d.box(s, x, y, w, h, "note"|"callout", name, 
 d.lead("Label: ", "rest")   d.bullets([...])   d.numbered(s, [(title, text), ...])   d.image(s, file, x=, y=, w=, h=)
 d.table(s, header, rows, col_w=[...], pick=i)   d.stats(s, [(value, label), ...])   d.gantt(s, weeks=, block=, phases=, name_w=, team_label=)
 d.bar_chart(s, labels=, values=, title=)   d.icon_circle(s, png, x, y, dia)   d.save(out)
-d.rect / d.rounded / d.oval / d.hline / d.line   # primitives, all with name= for the object name
+d.rect / d.oval / d.hline / d.line   # primitives, all with name= for the object name (d.rounded is kept for old scripts and draws a plain rectangle)
 ```
 
 - Text content is a str, or a list of paragraphs; a paragraph is a str, a run dict `{"text": .., "bold": True, "color": ..}` or a list of those (runs in one paragraph). `d.lead()` and `d.bullets()` return ready-made paragraph lists.
 - Geometry: `d.X0`, `d.XW`, `d.Y0` give the content box (inches); `d.px()` converts template pixels; `d.pt()` converts template pixel font sizes to points. Colours: `ntl.H` (dict of hex values from `brand.md`, no `#`).
 - `d.save` warns when `total` differs from the number of slides; fix the agenda page numbers at the same time.
 - `d.image` fits the picture inside the given box at its own aspect ratio (never stretched), and draws a labelled placeholder when the file is missing, so a deck builds before its diagrams exist.
-- `d.card` draws the 6 px top bar as part of the card's outline; don't draw cards from separate bar and mask shapes, which leave a seam under the bar.
-- Result marks: a table cell that is exactly ○, △ or × becomes a drawn mark (`d.mark`); `d.mark_legend(s, y=..)` draws "○ positive · △ neutral · × negative" the same way. Never type the marks as text in a legend or a cell with other text: their glyphs differ in size and weight.
+- `d.card` draws a square card with its 6 px top bar; corners are square in every NTL shape (`brand.md`).
+- Result marks are the characters 〇 △ ✕ (green, amber, red), set in `ntl.MARK_FONT` with a size per mark (`ntl.MARK_SCALE`: △ is set larger so the 3 look the same size). A table cell that is exactly 〇, △ or ✕ (○ and × are accepted and written as 〇 and ✕) becomes a coloured mark; `d.mark_legend(s, y=..)` writes "〇 positive · △ neutral · ✕ negative" the same way; `d.mark_run(kind, size)` gives the run for other text. Marks in table cells are `ntl.MARK_IN_TABLE` (1.3) × the cell text size. Look at the marks in the render: if 1 of them looks bigger or smaller in another app, adjust `MARK_SCALE`, not single cells.
 - Icons: `d.icon_circle` takes a PNG with a transparent background (white glyph). Render one from an SVG with `preview_svg.py`; there is no icon font bundled.
 - Native charts only (`bar_chart`); no screenshots of charts.
 
@@ -47,5 +47,5 @@ d.rect / d.rounded / d.oval / d.hline / d.line   # primitives, all with name= fo
 Draw SVG per `diagrams.md` (viewBox about 1000 wide for a slide, with a height that matches the box it fills on the slide, so it is not left small with empty space below). Set `font-family="Verdana, DejaVu Sans, sans-serif"` in SVGs for a deck: Verdana is the deck font, and Office has it everywhere.
 
 1. Render the PNG fallback with `python3 PLUGIN/scripts/preview_svg.py fig.svg --out <dir> --scale 3`. It uses the bundled DejaVu fonts. Don't use `rsvg-convert`: without DejaVu installed it falls back to Helvetica or Arial, which do not match the slide text.
-2. Place it with `d.diagram(s, "fig.svg", x=.., y=.., w=.., h=..)`: PowerPoint shows the embedded SVG (sharp at any zoom), Keynote and older Office show the 3× PNG. The picture keeps the viewBox aspect ratio inside the box.
-3. Check arrow labels in the render: a label sits beside its line, never on it.
+2. Place it with `d.diagram(s, "fig.svg", x=.., y=.., w=.., h=..)`: PowerPoint and WPS show the embedded SVG (sharp at any zoom), Keynote and older Office show the 3× PNG. The picture keeps the viewBox aspect ratio inside the box. Arrowheads must be polygons (`svg_arrows.py`, see `diagrams.md`): the SVG renderers in PowerPoint and WPS turn marker heads the wrong way, which the Keynote render does not show.
+3. Check arrow labels in the render: a label sits beside its line, never on it. When WPS or PowerPoint is available, open the deck there too: it is the only way to see the embedded SVG rather than the PNG.

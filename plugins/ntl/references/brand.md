@@ -52,9 +52,12 @@ DejaVu Sans and DejaVu Sans Mono (`PLUGIN/assets/fonts/`, licence in the same fo
 
 ## Components and their meaning
 
+Corners are square everywhere (cards, notes, callouts, tables, Gantt bars, chips, buttons, diagram boxes): no rounded rectangles. Circles stay circles (numbered circles, icon circles).
+
+
 | Component | Meaning |
 |---|---|
-| Card (light background, border, 6 px top bar) | one item of a set; navy bar normal, orange bar = emphasis |
+| Card (light background, border, 6 px top bar, square corners) | one item of a set; navy bar normal, orange bar = emphasis |
 | Note (blue tint, navy left bar) | tip, summary, neutral remark |
 | Callout (orange tint, orange left bar) | principle, pitfall, exclusion, the thing not to miss |
 | Numbered circle | ordered points or steps |

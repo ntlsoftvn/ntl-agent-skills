@@ -3,7 +3,7 @@ built on PLUGIN/scripts/ntl_deck.py. Copy this file into the work folder, replac
     python3 build_or_buy_deck.py <out.pptx> [diagram_dir]
 diagram_dir holds current.svg, target.svg and platform.svg with a PNG of each rendered by preview_svg.py --scale 3;
 d.diagram embeds the SVG over the PNG, and a missing PNG becomes a placeholder box.
-A table cell that is exactly ○, △ or × is drawn as a result mark; d.mark_legend draws the legend line.
+A table cell that is exactly 〇, △ or ✕ is written as a coloured result mark; d.mark_legend writes the legend line.
 Every money figure carries its currency symbol ($33, not 33 in a "USD" column).
 Its HTML slide version comes from the same CONTENT block: python3 html_slides.py build_or_buy_deck.py <out_dir>.
 All content below is fictional sample text.
@@ -57,27 +57,27 @@ C = dict(
         ("F", "New maintenance platform, integrated with accounting", "Build"),
     ],
     extend=[
-        ("Single request intake", "○", "E-mail and web intake available"),
+        ("Single request intake", "〇", "E-mail and web intake available"),
         ("SLA tracking", "△", "SLA timers per queue; no per-building priorities"),
-        ("Asset history", "×", "Assets are IT devices only; no building equipment model"),
-        ("Mobile job sheets", "×", "No offline mobile app; agents work in a browser"),
-        ("Contractor dispatch", "×", "External users need a paid seat each"),
+        ("Asset history", "✕", "Assets are IT devices only; no building equipment model"),
+        ("Mobile job sheets", "✕", "No offline mobile app; agents work in a browser"),
+        ("Contractor dispatch", "✕", "External users need a paid seat each"),
         ("Owner reporting", "△", "Reports per queue; cost data not available"),
     ],
     products=[
-        ("SaaS product 1", "○", "○", "○", "○", "△", "△", "Per user / month"),
-        ("SaaS product 2", "○", "△", "○", "○", "○", "×", "Not published"),
-        ("Low-code platform", "○", "△", "△", "△", "×", "△", "Per user / month"),
-        ("Open-source product", "○", "△", "○", "△", "×", "△", "Free"),
+        ("SaaS product 1", "〇", "〇", "〇", "〇", "△", "△", "Per user / month"),
+        ("SaaS product 2", "〇", "△", "〇", "〇", "〇", "✕", "Not published"),
+        ("Low-code platform", "〇", "△", "△", "△", "✕", "△", "Per user / month"),
+        ("Open-source product", "〇", "△", "〇", "△", "✕", "△", "Free"),
     ],
     products_head=["Product", "Intake", "SLA", "Assets", "Mobile", "Contractors", "Accounting", "Price"],
     matrix=[
-        ("A Mailbox + sheets", "△", "×", "×", "×", "×", "△", "○", "○"),
-        ("B Helpdesk tool", "○", "△", "×", "×", "×", "△", "○", "○"),
-        ("C SaaS product", "○", "○", "○", "○", "△", "△", "×", "○"),
-        ("D Low-code", "○", "△", "△", "△", "×", "△", "△", "△"),
-        ("E Open source", "○", "△", "○", "△", "×", "△", "△", "△"),
-        ("F New platform", "○", "○", "○", "○", "○", "○", "○", "×"),
+        ("A Mailbox + sheets", "△", "✕", "✕", "✕", "✕", "△", "〇", "〇"),
+        ("B Helpdesk tool", "〇", "△", "✕", "✕", "✕", "△", "〇", "〇"),
+        ("C SaaS product", "〇", "〇", "〇", "〇", "△", "△", "✕", "〇"),
+        ("D Low-code", "〇", "△", "△", "△", "✕", "△", "△", "△"),
+        ("E Open source", "〇", "△", "〇", "△", "✕", "△", "△", "△"),
+        ("F New platform", "〇", "〇", "〇", "〇", "〇", "〇", "〇", "✕"),
     ],
     matrix_head=["Option", "Intake", "SLA", "Assets", "Mobile", "Contractors", "Reports", "Upkeep", "Fast start"],
     close=[

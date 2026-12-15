@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_html import ASSETS, find_chrome  # noqa: E402
+import svg_arrows  # noqa: E402
 
 
 def main():
@@ -25,7 +26,7 @@ def main():
     css = (ASSETS / "style.css").read_text(encoding="utf-8").replace('url("fonts/', f'url("{(ASSETS / "fonts").as_uri()}/')
     for s in a.svgs:
         f = Path(s).resolve()
-        svg = f.read_text(encoding="utf-8")
+        svg = svg_arrows.expand(f.read_text(encoding="utf-8"))  # same arrowheads as in the deck
         vb = re.search(r'viewBox="\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)"', svg)
         if not vb:
             sys.exit(f"{s}: missing viewBox")
