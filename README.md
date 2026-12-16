@@ -10,7 +10,7 @@ Skill hiện có:
 | `slides` | Mọi phòng ban | Slide theo style NTL: deck .pptx dựng bằng script, deck HTML cho buổi nói / workshop (HTML + PDF 16:9), bản HTML của deck .pptx cho trình xem slide. `proposal` và `training` dùng skill này để dựng slide |
 | `training` | Đào tạo | Tài liệu đào tạo: thiết kế khóa học / topic, handbook (HTML → PDF A4), slide HTML cho workshop (qua `slides`), quiz, kịch bản workshop |
 
-Các skill dùng chung một bộ style NTL (màu, font, logo, cách đặt tên file, cách viết) ở `plugins/ntl/references/`, `assets/` và `scripts/`.
+Các skill dùng chung một bộ style NTL (màu, font, logo, cách đặt tên file, cách viết cho tiếng Việt, Anh, Nhật) ở `plugins/ntl/references/`, `assets/` và `scripts/`.
 
 ## Cài đặt
 
@@ -41,8 +41,35 @@ Người bảo trì chạy `python3 tools/pack.py` và gửi file trong `dist/`:
 ### Cập nhật / gỡ
 
 - Cập nhật: trong app, mở marketplace `ntl` → **Update**, rồi mở phiên mới (Claude Desktop có thể cần khởi động lại).
+- Claude: nếu **Update** báo "On latest version" dù đã có bản mới, nghĩa là bản sao marketplace trên máy chưa được làm mới. Chạy lệnh sau trong terminal rồi mở phiên mới:
+
+  ```bash
+  claude plugin update ntl@ntl
+  ```
+
+  Lệnh này lấy marketplace mới nhất trước, rồi mới cập nhật plugin.
 - Từ bản 0.3.0 plugin và marketplace đổi mã định danh thành `ntl` (trước là `ntl-plugin` / `ntl-marketplace`): ai đã cài bản cũ cần gỡ plugin và marketplace cũ, thêm lại từ link repo rồi cài `ntl`.
 - Gỡ: **Uninstall** `ntl`, rồi xoá marketplace nếu không dùng nữa.
+
+#### Bật tự cập nhật (Claude)
+
+Với marketplace bên ngoài như `ntl`, Claude mặc định **không** tự cập nhật, nên app không tự báo có bản mới. Bật một lần cho mỗi máy, chọn một trong hai cách:
+
+- Trong một phiên Claude Code, gõ `/plugin` → **Marketplaces** → chọn `ntl` → bật auto-update.
+- Hoặc thêm `autoUpdate` vào mục `ntl` trong `~/.claude/settings.json` (giữ các mục khác như cũ):
+
+  ```json
+  {
+    "extraKnownMarketplaces": {
+      "ntl": {
+        "source": { "source": "git", "url": "https://github.com/ntlsoftvn/ntl-agent-skills.git" },
+        "autoUpdate": true
+      }
+    }
+  }
+  ```
+
+Sau khi bật, mỗi lần mở phiên Claude sẽ kiểm tra marketplace `ntl` ở chế độ nền và cài bản mới nếu có. Bản mới có hiệu lực từ phiên tiếp theo. Với tài khoản Claude Team / Enterprise, admin có thể đặt mục trên trong managed settings để bật cho mọi người.
 
 ## Máy cần có
 
@@ -63,7 +90,7 @@ plugins/ntl/
   .codex-plugin/plugin.json          định nghĩa cho Codex / ChatGPT
   references/                        style chung: brand, writing, pptx, html, diagrams
   assets/                            logo, font DejaVu (+ LICENSE), style.css
-  scripts/                           ntl_deck.py (pptx), ntl_html_slides.py (HTML từ deck .pptx), build_html.py (HTML → PDF), render, compare, preview
+  scripts/                           ntl_deck.py (pptx), ntl_html_slides.py (HTML từ deck .pptx), build_html.py (HTML → PDF), check_text.py (soát câu chữ VI / EN / JA), render, compare, preview
   skills/<skill>/SKILL.md            mỗi skill; tham chiếu style chung bằng đường dẫn tương đối
 tools/pack.py                        tạo file .plugin và zip skill cho app không thêm được marketplace
 docs/index.html                      hướng dẫn cài đặt có ảnh chụp (GitHub Pages); logo và ảnh ở docs/assets/ (ảnh đã làm mờ lịch sử chat)

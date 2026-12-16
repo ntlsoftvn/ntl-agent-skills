@@ -20,7 +20,7 @@ Training material of NTL Software, made the way the ntl-training-hub repo makes 
    - the **working folder** (where sources live) and the **output folder** (where PDFs go); never guess them from the current directory;
    - course code and topic code (UPPERCASE), course and topic names, version, audience, language (default: Vietnamese with English technical terms);
    - source material (notes, documents, existing handbook).
-2. Read `PLUGIN/references/brand.md`, `PLUGIN/references/writing.md`, `PLUGIN/references/html.md`, and `PLUGIN/references/diagrams.md` before drawing figures.
+2. Read `PLUGIN/references/brand.md`, `PLUGIN/references/writing.md`, `PLUGIN/references/writing-vi.md` (and `writing-en.md` or `writing-ja.md` for material in those languages), `PLUGIN/references/html.md`, and `PLUGIN/references/diagrams.md` before drawing figures.
 3. Check tools once: `python3` (`python` on Windows, or wherever `python3` is not found; commands below say `python3`), Google Chrome (or Chromium; `CHROME=/path` if elsewhere). Optional: poppler (`pdftotext`, `pdftoppm`) or `pip install pypdf` for table-of-contents numbers; `pip install fonttools` for glyph checks; `pip install pillow` for `compare.py`. Say what is missing and what it costs (e.g. "no page numbers in the TOC") instead of failing silently.
 
 ## Routes
@@ -50,4 +50,5 @@ Training material of NTL Software, made the way the ntl-training-hub repo makes 
 1. The build ran with no `⚠` warnings left unexplained.
 2. You looked at the rendered pages (`pdftoppm -r 60 -png …`, then read the images): no table or figure split across pages, no overflow, no near-empty page or slide.
 3. Quiz: `#check` shows no errors; versions of handbook and quiz match.
-4. Report the output files (full paths), the version, what you checked, and anything not checked.
+4. The text passed `writing.md` § Self-review before delivery: `python3 PLUGIN/scripts/check_text.py` on the handbook, slides and quiz HTML and the `.md` design files shows no errors and every warning is fixed or explained; terms match the course's term table and are glossed on first use; every quiz question maps to an objective; examples hold no client data.
+5. Report the output files (full paths), the version, what you checked, and anything not checked.

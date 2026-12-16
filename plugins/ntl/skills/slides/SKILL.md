@@ -20,7 +20,7 @@ Slides in the NTL house style, in 3 formats. Each is built from one source by a 
 | HTML deck | a talk or workshop that is presented (presenter notes, offline file, PDF) | [`references/html-deck.md`](references/html-deck.md), `PLUGIN/references/html.md` | `build_html.py init slides <dir>` |
 | HTML version of a .pptx deck | the same deck in a web slide viewer (e.g. claude.ai) | [`references/html-from-pptx.md`](references/html-from-pptx.md) | `examples/build_or_buy_html.py` |
 
-Always read `PLUGIN/references/brand.md` and `PLUGIN/references/writing.md` first, and `PLUGIN/references/diagrams.md` before drawing a diagram. When another skill calls this one (a proposal, a training topic), its own structure and decisions decide what goes on the slides; this skill decides how they are built and checked.
+Always read `PLUGIN/references/brand.md`, `PLUGIN/references/writing.md` and the language file of the deck's language (`writing-en.md`, `writing-vi.md`, `writing-ja.md`) first, and `PLUGIN/references/diagrams.md` before drawing a diagram. When another skill calls this one (a proposal, a training topic), its own structure and decisions decide what goes on the slides; this skill decides how they are built and checked.
 
 ## Inputs
 
@@ -37,4 +37,5 @@ Ask for what is missing (question tool if the agent has one, otherwise chat) and
 1. The build ran with no warnings left unexplained (slide count vs `total`, `⚠` lines of the HTML builds).
 2. You looked at every rendered slide (`render.sh` for .pptx, the PDF or `--png` preview for HTML), and for a deck in 2 formats at every .pptx / HTML pair.
 3. Numbers and names agree everywhere they repeat (`writing.md` § Consistency).
-4. Report the output files (full paths), the version, what was checked and what was not (e.g. charts not visible in Keynote, viewer not opened).
+4. The text passed `writing.md` § Self-review before delivery: `python3 PLUGIN/scripts/check_text.py` on the built .pptx / HTML shows no errors, every warning is fixed or explained, and you read the text once more for register and length.
+5. Report the output files (full paths), the version, what was checked and what was not (e.g. charts not visible in Keynote, viewer not opened).

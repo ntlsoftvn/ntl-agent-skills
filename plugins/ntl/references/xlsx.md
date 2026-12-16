@@ -32,9 +32,9 @@ Customer workbooks (estimates, analyses) are written with a build script (openpy
 ## Language versions
 
 - One script writes every language from string files (`i18n/vi.json`, `i18n/ja.json`) and lists the strings still missing a translation.
-- Vietnamese: business register, English kept for technical terms engineers use (dataset, model, pipeline). Japanese: です・ます in sentences and notes, noun style in table cells; one term per concept across the file; use the customer's own term when they name one.
+- Wording per language: [`writing-vi.md`](writing-vi.md), [`writing-ja.md`](writing-ja.md), [`writing-en.md`](writing-en.md). In short: Vietnamese in business register with English technical terms; Japanese です・ます in sentences and notes, noun style in table cells; one term per concept across the file; the customer's own term when they name one.
 - Translated sheet names change formula references: check the cover's formula in each version (Numbers fails on sheet names with Vietnamese diacritics; Excel does not).
 
 ## Check
 
-Open every version (Numbers or LibreOffice if Excel is not available), look at every sheet for cut text and layout, and check counts against the script. Say when a file was not opened in Excel.
+Run `python3 PLUGIN/scripts/check_text.py` on every language version (and on the `i18n/*.json` string files). Open every version (Numbers or LibreOffice if Excel is not available), look at every sheet for cut text and layout, and check counts against the script. Say when a file was not opened in Excel.

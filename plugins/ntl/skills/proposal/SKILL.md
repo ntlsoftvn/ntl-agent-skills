@@ -35,14 +35,15 @@ Ask for what is missing (question tool if the agent has one, otherwise chat) and
 | HTML slides of the deck | `SLIDES/references/html-from-pptx.md` | `SLIDES/examples/build_or_buy_html.py` |
 | UI prototype | `references/estimate-and-cost.md` § Web app effort | — |
 
-Every route also reads `PLUGIN/references/brand.md` and `PLUGIN/references/writing.md`.
+Every route also reads `PLUGIN/references/brand.md`, `PLUGIN/references/writing.md` and the language file of each language delivered (`writing-en.md`, `writing-ja.md`, `writing-vi.md`).
 
 ## Workflow (deck)
 
 1. **Outline** the slides from `structure.md` (title + one-line message each) and show it to the user when the request is new; keep to the slide budgets.
 2. **Build** as in `SLIDES/references/pptx-deck.md` with the layouts of `SLIDES/references/layouts.md`: copy the example of the route to the work folder as `build_deck.py`, replace the CONTENT block, build, render and look at every slide.
-3. **Cross-check numbers**: summary stats = phase cards = roadmap total = cost slide = source workbook; weeks agree between phase cards, Gantt and the cost along the roadmap; agenda pages and `N / total` match the slides; then the checks of `pptx-deck.md` (number words, internal names).
-4. **Name and deliver**: `<Project_Words_In_Title_Case>_Proposal_v<X.Y>.pptx` in the output folder, with the companion files named as in `wording.md` § Deliverables. Report the path, the version, what was checked (and what was not).
+3. **Cross-check numbers**: summary stats = phase cards = roadmap total = cost slide = source workbook; weeks agree between phase cards, Gantt and the cost along the roadmap; agenda pages and `N / total` match the slides; then the checks of `pptx-deck.md`.
+4. **Check the text** of every built file and language version (deck, workbooks, HTML version) as in `writing.md` § Self-review before delivery: `python3 PLUGIN/scripts/check_text.py <files…> --ban bid --ban tender` plus the names that must not appear; fix every error, then read the text once more as the PO.
+5. **Name and deliver**: `<Project_Words_In_Title_Case>_Proposal_v<X.Y>.pptx` in the output folder, with the companion files named as in `wording.md` § Deliverables. Report the path, the version, what was checked (and what was not).
 
 ## Companion formats
 
@@ -53,4 +54,4 @@ Every route also reads `PLUGIN/references/brand.md` and `PLUGIN/references/writi
 
 ## Revisions
 
-Edit the CONTENT block of `build_deck.py`, never the .pptx. Apply wording decisions everywhere they occur (deck and companion workbook), bump the version only when the user asks for a new version, and re-run steps 2–4.
+Edit the CONTENT block of `build_deck.py`, never the .pptx. Apply wording decisions everywhere they occur (deck and companion workbook), bump the version only when the user asks for a new version, and re-run steps 2–5.

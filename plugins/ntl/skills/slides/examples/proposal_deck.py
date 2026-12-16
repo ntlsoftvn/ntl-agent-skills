@@ -31,7 +31,7 @@ C = dict(
     ],
     stats=[("8 MM", "total effort (160 MD)"), ("~3 months", "to go-live (13 weeks)"), ("≈ ¥120,000", "per month, prd + stg infra")],
     current=[
-        ("Monolith", "One Java app serves web and API"),
+        ("Monolith", "A single Java app serves web and API"),
         ("Nightly batch", "Cron jobs on the same server"),
         ("Single database", "PostgreSQL 12, no replica"),
         ("Manual operations", "Deploys and backups by hand"),
@@ -40,7 +40,7 @@ C = dict(
         ("Self-hosted PostgreSQL 12", "End of life; managed service needs 15+"),
         ("Local file storage", "Files on disk: move to object storage"),
         ("Cron on the app server", "No scheduler in the target: run as jobs"),
-        ("Manual deploys", "No pipeline or rollback today"),
+        ("Manual deploys", "No pipeline or rollback in place"),
     ],
     challenges2=[
         ("Technical", ["Upgrade PostgreSQL 12 → 16 without long downtime", "Hard-coded server paths (~40 places)", "Session state kept in memory"]),
@@ -53,7 +53,7 @@ C = dict(
         ("Pipeline", "Build, test and deploy on every merge"),
     ],
     points=[
-        ("Containerise", "One image for web + API; batch jobs as K8s CronJobs"),
+        ("Containerise", "A single image for web + API; batch jobs as K8s CronJobs"),
         ("Files to object storage", "Storage layer with presigned URLs"),
         ("Database upgrade", "Logical replication, short cut-over"),
         ("Stateless sessions", "Sessions in the database; scale out freely"),
@@ -102,7 +102,7 @@ d.image(s, os.path.join(IMG, "current.png"), x=X0, y=Y0, w=8.2, h=5.06, name="cu
 d.numbered(s, C["current"])
 
 s = d.content("Challenges", "Challenges 1/2: what does not move as is")
-d.table(s, ["In use today", "Issue in the target"], C["challenges1"], col_w=[3.9, XW - 3.9])
+d.table(s, ["Currently in use", "Issue in the target"], C["challenges1"], col_w=[3.9, XW - 3.9])
 
 s = d.content("Challenges", "Challenges 2/2: watch-outs")
 for c, (t, items) in enumerate(C["challenges2"]):

@@ -14,7 +14,7 @@ Sau <N> phút, người nghe:
 
 Ngoài phạm vi buổi này: <chủ đề>. Chỉ nhắc 1 dòng ở slide cuối như bước tiếp theo.
 
-## Ba ý chính (để người trình bày giữ mạch)
+## 3 ý chính (để người trình bày giữ mạch)
 
 1. **<Ý 1>** — <một câu>.
 2. **<Ý 2>** — …

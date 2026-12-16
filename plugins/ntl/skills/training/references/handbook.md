@@ -34,7 +34,7 @@ Reuse existing classes; do not add CSS per handbook.
 
 ## Language and terms
 
-- Write in **Vietnamese**, keeping technical terms in English. Sentences stay natural Vietnamese; only the term is English.
+- Write in **Vietnamese**, keeping technical terms in English, in professional written register: concise, no colloquial words, no filler ([`writing-vi.md`](../../../references/writing-vi.md)). Sentences stay natural Vietnamese; only the term is English.
 - First occurrence of a term worth remembering (reading order from Giới thiệu; the TOC does not count): `<a class="kw" href="#gl-precondition">Precondition</a> (tiền điều kiện: …)`. Every later occurrence: the English term alone, no gloss, no link. This also covers table headers, template field names and figure text.
 - Not covered: everyday words (trình duyệt, người dùng, đăng nhập…) and UI labels quoted as on screen.
 - Glossary: headwords are the English terms; each row `id="gl-<slug>"` (ASCII slug, `-` for other characters); the Glossary heading `id="glossary"`; sorted A–Z ignoring punctuation and spaces. The build warns about `#anchor` links without a target.
@@ -50,8 +50,9 @@ Drawing rules: `../../../references/diagrams.md`.
 ## Check
 
 1. Fix every `⚠` from the build (missing glyphs, broken anchors).
-2. Render pages (`pdftoppm -r 60 -png <pdf> <prefix>`) and look at every page: no table/figure split across pages, chapters within their expected length, no near-empty pages, figures readable.
-3. For a new version, compare with the previous PDF: `python3 <PLUGIN>/scripts/compare.py <new.pdf> <old.pdf>`; differences must be exactly where you edited (structural-only changes: 0 text differences, no page > 1% pixels).
+2. Run `python3 <PLUGIN>/scripts/check_text.py index.html` and fix every error; read each warning and fix it or say why it stays.
+3. Render pages (`pdftoppm -r 60 -png <pdf> <prefix>`) and look at every page: no table/figure split across pages, chapters within their expected length, no near-empty pages, figures readable.
+4. For a new version, compare with the previous PDF: `python3 <PLUGIN>/scripts/compare.py <new.pdf> <old.pdf>`; differences must be exactly where you edited (structural-only changes: 0 text differences, no page > 1% pixels).
 
 ## Release a version
 
