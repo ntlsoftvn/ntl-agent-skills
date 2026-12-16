@@ -1,6 +1,6 @@
 # PowerPoint decks (.pptx, shared)
 
-NTL decks are generated with python-pptx through `PLUGIN/scripts/ntl_deck.py`, so every deck gets the same cover, title rule, footer, page numbers and components (`brand.md`). The cover and content layouts (title placeholder, orange rule, footer) live in the file's slide layouts `NTL_COVER` / `NTL_CONTENT`, so a user can still add slides or edit the footer in PowerPoint. Write a build script per deck (start from an example such as `skills/proposal/examples/proposal_deck.py`), keep the content in one block at the top, and rebuild after every change. Never hand-edit the generated .pptx.
+NTL decks are generated with python-pptx through `PLUGIN/scripts/ntl_deck.py`, so every deck gets the same cover, title rule, footer, page numbers and components (`brand.md`). The cover and content layouts (title placeholder, orange rule, footer) live in the file's slide layouts `NTL_COVER` / `NTL_CONTENT`, so a user can still add slides or edit the footer in PowerPoint. The workflow for one deck is in the slides skill (`skills/slides/references/pptx-deck.md`). Write a build script per deck (start from an example in `skills/slides/examples/`; layouts in `skills/slides/references/layouts.md`), keep the content in one block at the top, and rebuild after every change. Never hand-edit the generated .pptx.
 
 ## Setup (once per machine)
 

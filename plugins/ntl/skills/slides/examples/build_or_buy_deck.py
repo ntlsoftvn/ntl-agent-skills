@@ -5,7 +5,7 @@ diagram_dir holds current.svg, target.svg and platform.svg with a PNG of each re
 d.diagram embeds the SVG over the PNG, and a missing PNG becomes a placeholder box.
 A table cell that is exactly 〇, △ or ✕ is written as a coloured result mark; d.mark_legend writes the legend line.
 Every money figure carries its currency symbol ($33, not 33 in a "USD" column).
-Its HTML slide version comes from the same CONTENT block: python3 html_slides.py build_or_buy_deck.py <out_dir>.
+Its HTML slide version comes from the same CONTENT block: python3 build_or_buy_html.py build_or_buy_deck.py <out_dir>.
 All content below is fictional sample text.
 """
 import os

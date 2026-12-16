@@ -1,6 +1,6 @@
 ---
 name: training
-description: Design, write, build and release NTL Software training material in NTL style - course and topic design (course.md, topic.md, objectives, assessment), topic handbooks (HTML source to A4 PDF), HTML slide decks for workshops and topics, self-contained quiz pages, and workshop scripts. Use for requests such as "thiết kế khóa học", "mở khóa học mới", "tạo topic mới", "soạn handbook", "viết tài liệu đào tạo", "sửa chương 3", "thêm hình", "vẽ lại Hình 5", "build PDF", "check ngắt trang", "so với bản cũ", "lên v1.1", "thêm thuật ngữ vào Glossary", "tạo quiz", "thêm câu hỏi", "làm slide", "soạn slide workshop", "xuất slide PDF", "design a training course", "write a handbook", "make workshop slides", "build a quiz".
+description: Design, write, build and release NTL Software training material in NTL style - course and topic design (course.md, topic.md, objectives, assessment), topic handbooks (HTML source to A4 PDF), HTML slide decks for workshops and topics (built with the slides skill), self-contained quiz pages, and workshop scripts. Use for requests such as "thiết kế khóa học", "mở khóa học mới", "tạo topic mới", "soạn handbook", "viết tài liệu đào tạo", "sửa chương 3", "thêm hình", "vẽ lại Hình 5", "build PDF", "check ngắt trang", "so với bản cũ", "lên v1.1", "thêm thuật ngữ vào Glossary", "tạo quiz", "thêm câu hỏi", "soạn slide workshop", "design a training course", "write a handbook", "make workshop slides", "build a quiz".
 ---
 
 # NTL training material
@@ -11,6 +11,7 @@ Training material of NTL Software, made the way the ntl-training-hub repo makes 
 
 - `SKILL_DIR`: the folder containing this `SKILL.md`. Templates are in `SKILL_DIR/templates/`, rules in `SKILL_DIR/references/`.
 - `PLUGIN`: `SKILL_DIR/../..` (the plugin root). Shared NTL style is in `PLUGIN/references/`, `PLUGIN/assets/`, and tools in `PLUGIN/scripts/`.
+- Slides are made with the slides skill (`PLUGIN/skills/slides/`): its `references/html-deck.md` and the `slides` template.
 
 ## Before anything
 
@@ -29,9 +30,9 @@ Training material of NTL Software, made the way the ntl-training-hub repo makes 
 | Design a course | `references/course-design.md` | `build_html.py init course <dir>` |
 | Design a topic | `references/course-design.md` | `build_html.py init topic <dir>` |
 | Write or edit a handbook | `references/handbook.md` | `build_html.py init handbook <dir>` |
-| Slides for a talk or topic | `references/slides.md` | `build_html.py init slides <dir>` |
+| Slides for a talk or topic | the slides skill: `PLUGIN/skills/slides/references/html-deck.md` | `build_html.py init slides <dir>` |
 | Quiz | `references/quiz.md` | `build_html.py init quiz <dir>` |
-| Workshop | `references/workshop.md` (+ `slides.md`) | `build_html.py init workshop <dir>` |
+| Workshop | `references/workshop.md` (+ the slides skill's `html-deck.md`) | `build_html.py init workshop <dir>` |
 | New version / release | `references/handbook.md` § Release | the existing source |
 
 `build_html.py` is `python3 PLUGIN/scripts/build_html.py`; run it with `--help` for every command. `init` never overwrites an existing file unless given `--force`.

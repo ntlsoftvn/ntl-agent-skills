@@ -7,7 +7,8 @@ Skill hiện có:
 | Skill | Phòng ban | Làm gì |
 |---|---|---|
 | `proposal` | Kinh doanh / Delivery | Deck proposal (.pptx) cho PO / khách hàng: tóm tắt, kiến trúc hiện tại, vấn đề, giải pháp, lộ trình + team + effort, chi phí hạ tầng, giả định và rủi ro |
-| `training` | Đào tạo | Tài liệu đào tạo: thiết kế khóa học / topic, handbook (HTML → PDF A4), slide HTML cho workshop, quiz, kịch bản workshop |
+| `slides` | Mọi phòng ban | Slide theo style NTL: deck .pptx dựng bằng script, deck HTML cho buổi nói / workshop (HTML + PDF 16:9), bản HTML của deck .pptx cho trình xem slide. `proposal` và `training` dùng skill này để dựng slide |
+| `training` | Đào tạo | Tài liệu đào tạo: thiết kế khóa học / topic, handbook (HTML → PDF A4), slide HTML cho workshop (qua `slides`), quiz, kịch bản workshop |
 
 Các skill dùng chung một bộ style NTL (màu, font, logo, cách đặt tên file, cách viết) ở `plugins/ntl/references/`, `assets/` và `scripts/`.
 
@@ -20,13 +21,13 @@ Hướng dẫn cài từng bước có ảnh chụp màn hình: [docs/index.html
 1. Mở **Customize → Browse plugins** (hoặc **Settings → Plugins**) → **Add marketplace**.
 2. Dán link repo, xác nhận. Marketplace có tên `ntl`.
 3. Chọn **ntl** → **Install**.
-4. Mở phiên mới. Gõ yêu cầu như "soạn proposal cho dự án X" hoặc gọi thẳng `/ntl:proposal`, `/ntl:training`.
+4. Mở phiên mới. Gõ yêu cầu như "soạn proposal cho dự án X" hoặc gọi thẳng `/ntl:proposal`, `/ntl:slides`, `/ntl:training`.
 
 ### ChatGPT / Codex Desktop
 
 1. Mở **Plugins** → **Add marketplace** (Codex: **Plugins → Marketplaces → Add**), dán link repo.
 2. Cài **ntl**. Skill dùng được trong Codex và trong ChatGPT Work trên app desktop.
-3. Mở phiên mới; trong Codex gõ `/skills` để thấy `proposal`, `training`.
+3. Mở phiên mới; trong Codex gõ `/skills` để thấy `proposal`, `slides`, `training`.
 
 Tên menu có thể khác một chút theo phiên bản app.
 
@@ -35,7 +36,7 @@ Tên menu có thể khác một chút theo phiên bản app.
 Người bảo trì chạy `python3 tools/pack.py` và gửi file trong `dist/`:
 
 - **Claude Cowork:** mở `ntl.plugin` trong Cowork và bấm chấp nhận.
-- **ChatGPT Work:** **Plugins → Skills → Create → Upload**, chọn `ntl-proposal.zip` hoặc `ntl-training.zip` (mỗi file là một skill đầy đủ, đã kèm style chung).
+- **ChatGPT Work:** **Plugins → Skills → Create → Upload**, chọn `ntl-proposal.zip`, `ntl-slides.zip` hoặc `ntl-training.zip` (mỗi file là một skill đầy đủ, đã kèm style chung và skill `slides` khi skill đó cần).
 
 ### Cập nhật / gỡ
 
@@ -47,8 +48,8 @@ Người bảo trì chạy `python3 tools/pack.py` và gửi file trong `dist/`:
 
 | Công cụ | Dùng cho | Ghi chú |
 |---|---|---|
-| Python 3.9+ | `proposal` (.pptx), `training` | Có sẵn trên macOS. Lần đầu `proposal` tự cài gói `python-pptx` vào `~/.cache/ntl-agent-skills/python` (có hỏi trước) |
-| Google Chrome | `training` (render PDF) | |
+| Python 3.9+ | `slides`, `proposal`, `training` | Có sẵn trên macOS. Lần đầu dựng .pptx skill tự cài gói `python-pptx` vào `~/.cache/ntl-agent-skills/python` (có hỏi trước) |
+| Google Chrome | `training`, `slides` (render PDF, ảnh xem trước slide HTML) | |
 | *Tuỳ chọn:* poppler (`brew install poppler`) | số trang Mục lục, ảnh xem trước | Không có thì dùng `pip install pypdf` cho Mục lục |
 | *Tuỳ chọn:* Keynote hoặc LibreOffice | xem trước slide .pptx | Không có thì bỏ qua bước xem trước |
 
@@ -62,7 +63,7 @@ plugins/ntl/
   .codex-plugin/plugin.json          định nghĩa cho Codex / ChatGPT
   references/                        style chung: brand, writing, pptx, html, diagrams
   assets/                            logo, font DejaVu (+ LICENSE), style.css
-  scripts/                           ntl_deck.py (pptx), build_html.py (HTML → PDF), render, compare, preview
+  scripts/                           ntl_deck.py (pptx), ntl_html_slides.py (HTML từ deck .pptx), build_html.py (HTML → PDF), render, compare, preview
   skills/<skill>/SKILL.md            mỗi skill; tham chiếu style chung bằng đường dẫn tương đối
 tools/pack.py                        tạo file .plugin và zip skill cho app không thêm được marketplace
 docs/index.html                      hướng dẫn cài đặt có ảnh chụp (GitHub Pages); logo và ảnh ở docs/assets/ (ảnh đã làm mờ lịch sử chat)

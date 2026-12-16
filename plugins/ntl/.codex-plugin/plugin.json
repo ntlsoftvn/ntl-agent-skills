@@ -1,6 +1,6 @@
 {
   "name": "ntl",
-  "version": "0.4.8",
+  "version": "0.5.0",
   "description": "NTL Software skills for all departments (sales, training, and more), sharing one NTL style",
   "homepage": "https://ntlsoftvn.github.io/ntl-agent-skills/",
   "author": {
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "NTL",
     "shortDescription": "NTL skills for every department, in NTL style",
-    "longDescription": "Skills of NTL Software departments, all in one shared NTL style. Current skills: proposal decks (.pptx) and training material (course design, handbook PDF, HTML slides, quizzes, workshops). More skills from other departments are added over time.",
+    "longDescription": "Skills of NTL Software departments, all in one shared NTL style. Current skills: proposal decks (.pptx), slides in NTL style (.pptx and HTML) and training material (course design, handbook PDF, HTML slides, quizzes, workshops). More skills from other departments are added over time.",
     "developerName": "NTL Software",
     "category": "Productivity",
     "capabilities": [],

@@ -1,6 +1,6 @@
 # Build or buy: the product analysis (settled in review; apply unless the user says otherwise)
 
-The analysis that comes before a build-or-buy proposal: what the customer needs, whether existing products meet it, and therefore whether to build. When the reader wants the analysis on its own (to decide before any plan or cost), write it as a **companion analysis workbook** (`<Project…>_Analysis_v<X.Y>.xlsx`, style in `PLUGIN/references/xlsx.md`) and keep the deck's Analysis section to 2–3 slides that point to it.
+The analysis that comes before a build-or-buy proposal: what the customer needs, whether existing products meet it, and therefore whether to build. It is the Analysis section of the deck (`structure.md`, variant "new system, build or buy"), or, when the reader wants it on its own (to decide before any plan or cost), a **companion analysis workbook** (`<Project…>_Analysis_v<X.Y>.xlsx`, style in [`xlsx.md`](../../../references/xlsx.md)) with the deck's Analysis section kept to 2–3 slides that point to it. Every rule below applies to both, unless a section says otherwise.
 
 ## Scope of the analysis
 
@@ -21,7 +21,8 @@ The analysis that comes before a build-or-buy proposal: what the customer needs,
 ## Products
 
 - Include the tool the customer already uses as the first, baseline column, rated as the edition they actually run (ask which: self-hosted community, online, enterprise).
-- Include every product the reader has mentioned, and the open-source tools a reviewer would expect.
+- Include every product the reader has mentioned, and the open-source tools a reviewer would expect, with the limitation that rules each out stated in its row.
+- Consider extending the tool the customer already uses before building new, and show its weaknesses with evidence (codebase size, upstream release pace, paid features), not opinion.
 - Rate open-source and paid editions as separate columns ("DataLens", "DataLens Enterprise"), and say in the column header which one it is. Never rate a product by its strongest edition under its plain name.
 - Rate every product on every requirement; an area mark is derived from the requirement marks, never set by hand.
 - Price in plain words on the decision sheets: "Free, open source", "Paid, on quote", "From $39 / month". Licence names (Apache-2.0) belong in the detail sheet. A price the vendor does not publish is "Paid, on quote"; drop an old price once the page no longer shows it.
@@ -45,6 +46,16 @@ The analysis that comes before a build-or-buy proposal: what the customer needs,
   - a feature that needs a paid add-on (cloud media, SSO) lowers the open-source edition's marks wherever it matters;
   - the conclusion and the marks agree ("no product meets R16" means no 〇 in row R16).
 - Before delivering, review the top-scoring product cell by cell for over-rating, and say that the line between △ and ✕ for open source is a judgement.
+
+## Options and measured results in the deck
+
+Slide form (Mark table, Option cards, Numbered argument; legend, highlighted row, "Not measured", numbers only in cost cells) is in the slides skill (`PLUGIN/skills/slides/references/layouts.md`). For the analysis also:
+
+- Short option names: a letter plus a short name ("C · Open source, self-hosted"); no internal variant codes ("B-V").
+- The matrix of options or products × requirements is the core of the analysis: give each mark a 2–5 word reason in its cell ("✕ no frame link") so the reader does not need the slides around it; move long option descriptions to the appendix or the analysis workbook.
+- Legends: requirement fit uses the rating rules above with their legend; measured or qualitative results (latency, effort to run, fit with current tools) use "〇 positive · △ neutral · ✕ negative", exactly so.
+- Name the metric exactly ("p95 latency", "trip time"); never drop the row or column of an option that was not measured.
+- A vendor without a public price is "price on request" or "pricing not published" in the deck ("Paid, on quote" on the workbook's decision sheets); never estimate it.
 
 ## Arguments the reader will ask for
 

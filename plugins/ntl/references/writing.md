@@ -17,7 +17,7 @@ Rules settled over several review rounds with NTL readers. They apply to decks, 
 ## Professional register
 
 - Write as a vendor addressing a customer, not as a colleague: "transferred manually", "traceability", "lineage", not "moved by hand", "picked by hand", "the trail breaks". Fragments are fine; slang and spoken shortcuts are not. Write "current state" or "currently", not "today"; spell out abbreviations and internal terms on first use ("bounding box (bbox)", "ground truth", not "GT").
-- No people's names, internal team or tool names, or notes on how NTL works internally in customer documents.
+- No people's names (honorifics included), internal team or tool names, review labels ("Fixed:"), bare requirement codes without their label, or notes on how NTL works internally (AI tools, review rounds) in customer documents.
 
 ## Neutral, exact names
 

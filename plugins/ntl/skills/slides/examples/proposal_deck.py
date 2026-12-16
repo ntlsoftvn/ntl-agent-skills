@@ -7,7 +7,7 @@ All content below is fictional sample text.
 import os
 import sys
 
-# plugin layout: <plugin>/skills/proposal/examples; standalone skill zip: <skill>/examples with shared files in <skill>/common
+# plugin layout: <plugin>/skills/slides/examples; standalone skill zip: <skill>/examples with shared files in <skill>/common
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.environ.get("NTL_PLUGIN") or next(
     p for p in (os.path.abspath(os.path.join(HERE, "..", "..", "..")), os.path.abspath(os.path.join(HERE, "..", "common")))

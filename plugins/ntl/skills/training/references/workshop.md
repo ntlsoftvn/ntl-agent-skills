@@ -21,4 +21,4 @@ Mermaid is fine for diagrams inside `workshop.md`; slide figures are SVG files (
 
 ## Slides
 
-Build and check them as in `slides.md`, with `--name NTL-Workshop-<Title-Words>-Slides`.
+Build and check them as in the slides skill (`PLUGIN/skills/slides/references/html-deck.md`), with `--name NTL-Workshop-<Title-Words>-Slides`.

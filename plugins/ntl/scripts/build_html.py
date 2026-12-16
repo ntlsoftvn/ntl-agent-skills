@@ -23,9 +23,10 @@ from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent
 ASSETS = PLUGIN / "assets"
-TEMPLATES = PLUGIN / "skills" / "training" / "templates"
-if not TEMPLATES.is_dir():   # standalone skill zip: <skill>/common/scripts/build_html.py, templates in <skill>/templates
-    TEMPLATES = PLUGIN.parent / "templates"
+# plugin: skills/<skill>/templates; standalone skill zip: <skill>/common/scripts/build_html.py with the skill's own
+# templates in <skill>/templates and those of a skill it uses in <skill>/common/skills/<other>/templates
+TEMPLATE_DIRS = (PLUGIN / "skills" / "training" / "templates", PLUGIN / "skills" / "slides" / "templates",
+                 PLUGIN.parent / "templates")
 PG = re.compile(r'(<span class="pg" data-find="([^"]+)">)([^<]*)(</span>)')
 SVG_IMG = re.compile(r'<img\b([^>]*?)\bsrc="([^"]+\.svg)"([^>]*)>')
 RASTER_IMG = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+\.(png|jpe?g|gif|webp))(")', re.I)
@@ -255,7 +256,9 @@ def build_slides(chrome, html, outdir, name):
 def init(kind, target, force=False):
     """Copy a template into target/ (index.html or <kind>.md) with the shared NTL assets as target/ntl-assets/."""
     target = Path(target).resolve()
-    tpl = TEMPLATES / KINDS[kind]
+    tpl = next((d / KINDS[kind] for d in TEMPLATE_DIRS if (d / KINDS[kind]).is_file()), None)
+    if tpl is None:
+        sys.exit(f"template {KINDS[kind]} not found in " + ", ".join(str(d) for d in TEMPLATE_DIRS))
     if tpl.suffix == ".md":
         dst = target / f"{kind}.md"
         if dst.exists() and not force:
@@ -272,7 +275,7 @@ def init(kind, target, force=False):
     if '"assets/' in src:
         (target / "assets").mkdir(exist_ok=True)
     dst.write_text(src, encoding="utf-8")
-    for f in (TEMPLATES / "assets").glob("*") if '"assets/' in src else ():
+    for f in (tpl.parent / "assets").glob("*") if '"assets/' in src else ():
         if not (target / "assets" / f.name).exists():
             shutil.copyfile(f, target / "assets" / f.name)
     if "ntl-assets/" in src:
