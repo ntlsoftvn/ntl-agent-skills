@@ -4,7 +4,7 @@ One plugin (`plugins/ntl`) serves Claude (Code, Cowork) and Codex / ChatGPT Work
 
 ## Where things go
 
-This repo is the single source of the official NTL plugins. NTL Agent Plugin Hub (`ntl-agent-plugin-hub`) pins it as the submodule `content/skills` and imports every `plugins/ntl/skills/<name>/` as the plugin `<name>` when it starts (a new, blue-ticked version when the files changed). So the skill folders keep the hub layout: skills side by side, each one a hub plugin.
+This repo is the single source of the official NTL plugins. NTL Agent Plugin Hub (`ntl-agent-plugin-hub`) pins it as the submodule `content/ntl-agent-skills` and imports every `plugins/ntl/skills/<name>/` as the plugin `<name>` when it starts (a new, blue-ticked version when the files changed). So the skill folders keep the hub layout: skills side by side, each one a hub plugin.
 
 - A skill is `plugins/ntl/skills/ntl-<name>/` with `SKILL.md` (front matter `name: ntl-<name>`, the folder name; `description` with the trigger phrases in English and Vietnamese), `ntl.json` (`tags`, `requires`, `title`, read by the hub) and its own `references/`, `templates/`, `examples/`. How to write one: `ntl-style/references/skill-anatomy.md`.
 - NTL style shared by every skill lives only in the `ntl-style` skill: `references/` (brand, writing + writing-en/vi/ja, pptx, html, diagrams, xlsx, skill-anatomy, component-review), `assets/` (logo, fonts, style.css, html_slides.css), `scripts/` (ntl_deck.py, ntl_html_slides.py, build_html.py, render.sh, setup_python.sh, compare.py, preview_svg.py, svg_arrows.py, check_text.py). A skill never keeps its own copy of these. `plugins/ntl/assets/icon.png` is only the plugin icon.
@@ -24,4 +24,4 @@ This repo is the single source of the official NTL plugins. NTL Agent Plugin Hub
 2. When distributed content changes, bump the version in all three places together: `.claude-plugin/marketplace.json` (plugin entry), `plugins/ntl/.claude-plugin/plugin.json`, `plugins/ntl/.codex-plugin/plugin.json`.
 3. Test locally (README "Thử bản local"), then commit and push. Users update the marketplace in their app and start a new session; say that a running session does not pick up the change.
 4. If fallback files are needed, run `python3 tools/pack.py` and share `dist/` (not committed).
-5. To ship it on the hub, bump the submodule in `ntl-agent-plugin-hub` (`git -C content/skills pull`, commit) and deploy the hub: it publishes the changed skills as new versions on start.
+5. To ship it on the hub, bump the submodule in `ntl-agent-plugin-hub` (`git -C content/ntl-agent-skills pull`, commit) and deploy the hub: it publishes the changed skills as new versions on start.

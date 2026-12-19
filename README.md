@@ -13,7 +13,7 @@ Skill hiện có:
 
 Các skill dùng chung một bộ style NTL (màu, font, logo, cách đặt tên file, cách viết cho tiếng Việt, Anh, Nhật) ở skill `ntl-style` (`plugins/ntl/skills/ntl-style/`).
 
-Repo này là nguồn duy nhất của plugin NTL chính thức. NTL Agent Plugin Hub (`ntl-agent-plugin-hub`) gắn repo này làm submodule `content/skills` và nhập các skill `ntl-*` khi khởi động, nên thư mục skill ở đây giữ đúng layout của hub: mỗi skill một thư mục `ntl-<tên>/` nằm cạnh nhau.
+Repo này là nguồn duy nhất của plugin NTL chính thức. NTL Agent Plugin Hub (`ntl-agent-plugin-hub`) gắn repo này làm submodule `content/ntl-agent-skills` và nhập các skill `ntl-*` khi khởi động, nên thư mục skill ở đây giữ đúng layout của hub: mỗi skill một thư mục `ntl-<tên>/` nằm cạnh nhau.
 
 ## Cài đặt
 
