@@ -3,8 +3,8 @@
 
     python3 tools/pack.py [--out dist]
 
-Checks every skill in plugins/ntl/skills/: front matter name = folder name, ntl.json parses and its
-requires exist, every relative Markdown link outside templates/ resolves (side by side and inside each zip).
+Checks every skill in plugins/ntl/skills/: front matter name = folder name, ntl.json parses with a version
+1.2.3 and its requires exist, every relative Markdown link outside templates/ resolves (side by side and inside each zip).
 
 Writes
   dist/ntl.plugin             the plugin folder as a zip (.claude-plugin/plugin.json at its root), for Claude Cowork
@@ -60,6 +60,10 @@ def check_skill(d):
     if not m or not re.search(rf"(?m)^name:\s*{re.escape(d.name)}\s*$", m.group(1)):
         errors.append(f"{d.name}/SKILL.md: front matter name must be {d.name}")
     try:
+        nj = d / "ntl.json"
+        version = json.loads(nj.read_text(encoding="utf-8")).get("version", "") if nj.exists() else ""
+        if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+            errors.append(f"{d.name}/ntl.json: version must be set as 1.2.3")
         for r in requires(d.name):
             if not (SKILLS / r / "SKILL.md").exists():
                 errors.append(f"{d.name}/ntl.json: requires missing skill {r}")
