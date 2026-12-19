@@ -6,11 +6,14 @@ Skill hiện có:
 
 | Skill | Phòng ban | Làm gì |
 |---|---|---|
-| `proposal` | Kinh doanh / Delivery | Deck proposal (.pptx) cho PO / khách hàng: tóm tắt, kiến trúc hiện tại, vấn đề, giải pháp, lộ trình + team + effort, chi phí hạ tầng, giả định và rủi ro |
-| `slides` | Mọi phòng ban | Slide theo style NTL: deck .pptx dựng bằng script, deck HTML cho buổi nói / workshop (HTML + PDF 16:9), bản HTML của deck .pptx cho trình xem slide. `proposal` và `training` dùng skill này để dựng slide |
-| `training` | Đào tạo | Tài liệu đào tạo: thiết kế khóa học / topic, handbook (HTML → PDF A4), slide HTML cho workshop (qua `slides`), quiz, kịch bản workshop |
+| `ntl-proposal` | Kinh doanh / Delivery | Deck proposal (.pptx) cho PO / khách hàng: tóm tắt, kiến trúc hiện tại, vấn đề, giải pháp, lộ trình + team + effort, chi phí hạ tầng, giả định và rủi ro |
+| `ntl-slides` | Mọi phòng ban | Slide theo style NTL: deck .pptx dựng bằng script, deck HTML cho buổi nói / workshop (HTML + PDF 16:9), bản HTML của deck .pptx cho trình xem slide. `ntl-proposal` và `ntl-training` dùng skill này để dựng slide |
+| `ntl-style` | Mọi phòng ban | Bộ style NTL dùng chung cho các skill trên: màu, font, logo, cách viết, mẫu pptx / HTML, sơ đồ, script dựng file |
+| `ntl-training` | Đào tạo | Tài liệu đào tạo: thiết kế khóa học / topic, handbook (HTML → PDF A4), slide HTML cho workshop (qua `ntl-slides`), quiz, kịch bản workshop |
 
-Các skill dùng chung một bộ style NTL (màu, font, logo, cách đặt tên file, cách viết cho tiếng Việt, Anh, Nhật) ở `plugins/ntl/references/`, `assets/` và `scripts/`.
+Các skill dùng chung một bộ style NTL (màu, font, logo, cách đặt tên file, cách viết cho tiếng Việt, Anh, Nhật) ở skill `ntl-style` (`plugins/ntl/skills/ntl-style/`).
+
+Repo này là nguồn duy nhất của plugin NTL chính thức. NTL Agent Plugin Hub (`ntl-agent-plugin-hub`) gắn repo này làm submodule `content/skills` và nhập các skill `ntl-*` khi khởi động, nên thư mục skill ở đây giữ đúng layout của hub: mỗi skill một thư mục `ntl-<tên>/` nằm cạnh nhau.
 
 ## Cài đặt
 
@@ -21,13 +24,13 @@ Hướng dẫn cài từng bước có ảnh chụp màn hình: [docs/index.html
 1. Mở **Customize → Browse plugins** (hoặc **Settings → Plugins**) → **Add marketplace**.
 2. Dán link repo, xác nhận. Marketplace có tên `ntl`.
 3. Chọn **ntl** → **Install**.
-4. Mở phiên mới. Gõ yêu cầu như "soạn proposal cho dự án X" hoặc gọi thẳng `/ntl:proposal`, `/ntl:slides`, `/ntl:training`.
+4. Mở phiên mới. Gõ yêu cầu như "soạn proposal cho dự án X" hoặc gọi thẳng `/ntl:ntl-proposal`, `/ntl:ntl-slides`, `/ntl:ntl-training`.
 
 ### ChatGPT / Codex Desktop
 
 1. Mở **Plugins** → **Add marketplace** (Codex: **Plugins → Marketplaces → Add**), dán link repo.
 2. Cài **ntl**. Skill dùng được trong Codex và trong ChatGPT Work trên app desktop.
-3. Mở phiên mới; trong Codex gõ `/skills` để thấy `proposal`, `slides`, `training`.
+3. Mở phiên mới; trong Codex gõ `/skills` để thấy `ntl-proposal`, `ntl-slides`, `ntl-training`.
 
 Tên menu có thể khác một chút theo phiên bản app.
 
@@ -36,7 +39,7 @@ Tên menu có thể khác một chút theo phiên bản app.
 Người bảo trì chạy `python3 tools/pack.py` và gửi file trong `dist/`:
 
 - **Claude Cowork:** mở `ntl.plugin` trong Cowork và bấm chấp nhận.
-- **ChatGPT Work:** **Plugins → Skills → Create → Upload**, chọn `ntl-proposal.zip`, `ntl-slides.zip` hoặc `ntl-training.zip` (mỗi file là một skill đầy đủ, đã kèm style chung và skill `slides` khi skill đó cần).
+- **ChatGPT Work:** **Plugins → Skills → Create → Upload**, chọn `ntl-proposal.zip`, `ntl-slides.zip` hoặc `ntl-training.zip` (mỗi file là một skill đầy đủ, đã kèm `ntl-style` và `ntl-slides` khi skill đó cần, giống bản "full" tải từ hub).
 
 ### Cập nhật / gỡ
 
@@ -75,7 +78,7 @@ Sau khi bật, mỗi lần mở phiên Claude sẽ kiểm tra marketplace `ntl` 
 
 | Công cụ | Dùng cho | Ghi chú |
 |---|---|---|
-| Python 3.9+ | `slides`, `proposal`, `training` | Có sẵn trên macOS. Lần đầu dựng .pptx skill tự cài gói `python-pptx` vào `~/.cache/ntl-agent-skills/python` (có hỏi trước) |
+| Python 3.9+ | `ntl-slides`, `ntl-proposal`, `ntl-training` | Có sẵn trên macOS. Lần đầu dựng .pptx skill tự cài gói `python-pptx` vào `~/.cache/ntl-agent-skills/python` (có hỏi trước) |
 | Google Chrome | `training`, `slides` (render PDF, ảnh xem trước slide HTML) | |
 | *Tuỳ chọn:* poppler (`brew install poppler`) | số trang Mục lục, ảnh xem trước | Không có thì dùng `pip install pypdf` cho Mục lục |
 | *Tuỳ chọn:* Keynote hoặc LibreOffice | xem trước slide .pptx | Không có thì bỏ qua bước xem trước |
@@ -88,11 +91,10 @@ Sau khi bật, mỗi lần mở phiên Claude sẽ kiểm tra marketplace `ntl` 
 plugins/ntl/
   .claude-plugin/plugin.json         định nghĩa cho Claude
   .codex-plugin/plugin.json          định nghĩa cho Codex / ChatGPT
-  references/                        style chung: brand, writing, pptx, html, diagrams
-  assets/                            logo, font DejaVu (+ LICENSE), style.css
-  scripts/                           ntl_deck.py (pptx), ntl_html_slides.py (HTML từ deck .pptx), build_html.py (HTML → PDF), check_text.py (soát câu chữ VI / EN / JA), render, compare, preview
-  skills/<skill>/SKILL.md            mỗi skill; tham chiếu style chung bằng đường dẫn tương đối
-tools/pack.py                        tạo file .plugin và zip skill cho app không thêm được marketplace
+  assets/icon.png                    icon của plugin
+  skills/ntl-style/                  style chung: references/ (brand, writing, pptx, html, diagrams, xlsx, skill-anatomy), assets/ (logo, font DejaVu + LICENSE, style.css), scripts/ (ntl_deck.py, ntl_html_slides.py, build_html.py, check_text.py, render, compare, preview)
+  skills/ntl-<skill>/                mỗi skill: SKILL.md, ntl.json (tags, requires cho hub); tham chiếu style chung bằng NTL_STYLE = SKILL_DIR/../ntl-style
+tools/pack.py                        kiểm tra skill, tạo file .plugin và zip skill cho app không thêm được marketplace
 docs/index.html                      hướng dẫn cài đặt có ảnh chụp (GitHub Pages); logo và ảnh ở docs/assets/ (ảnh đã làm mờ lịch sử chat)
 ```
 
@@ -108,4 +110,4 @@ codex plugin add ntl@ntl
 
 Thử xong thì gỡ (`claude plugin uninstall …`, `claude plugin marketplace remove ntl`, `codex plugin remove …`, `codex plugin marketplace remove ntl`) rồi cài lại từ link GitHub. Quy tắc sửa repo ở [AGENTS.md](AGENTS.md).
 
-Font DejaVu theo giấy phép trong `plugins/ntl/assets/fonts/LICENSE`. Template đào tạo lấy từ repo `ntl-training-hub`.
+Font DejaVu theo giấy phép trong `plugins/ntl/skills/ntl-style/assets/fonts/LICENSE`. Template đào tạo lấy từ repo `ntl-training-hub`.

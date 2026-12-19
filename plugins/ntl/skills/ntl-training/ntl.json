@@ -1,0 +1,11 @@
+{
+  "tags": [
+    "training",
+    "docs"
+  ],
+  "requires": [
+    "ntl-style",
+    "ntl-slides"
+  ],
+  "title": "NTL training"
+}

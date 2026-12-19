@@ -1,0 +1,10 @@
+{
+  "tags": [
+    "docs",
+    "general"
+  ],
+  "requires": [
+    "ntl-style"
+  ],
+  "title": "NTL slides"
+}
