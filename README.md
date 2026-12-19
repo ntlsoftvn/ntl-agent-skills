@@ -74,6 +74,17 @@ Với marketplace bên ngoài như `ntl`, Claude mặc định **không** tự c
 
 Sau khi bật, mỗi lần mở phiên Claude sẽ kiểm tra marketplace `ntl` ở chế độ nền và cài bản mới nếu có. Bản mới có hiệu lực từ phiên tiếp theo. Với tài khoản Claude Team / Enterprise, admin có thể đặt mục trên trong managed settings để bật cho mọi người.
 
+## Đóng góp
+
+Mọi thay đổi của plugin chính thức (`ntl-style`, `ntl-slides`, `ntl-proposal`, `ntl-training` và skill mới) đi qua pull request vào repo này. NTL Agent Plugin Hub không nhận phiên bản mới của các plugin này qua trang **Đóng góp** hoặc qua agent.
+
+1. Tạo nhánh mới (hoặc fork repo), sau đó sửa thư mục `plugins/ntl/skills/<tên>/`. Skill mới là một thư mục `ntl-<tên>/` mới, viết theo `ntl-style/references/skill-anatomy.md`.
+2. Tăng `version` trong `ntl.json` của mỗi skill có file thay đổi: patch khi sửa lỗi, minor khi thêm quy tắc hoặc route. Không đổi version của skill khác.
+3. Chạy `python3 tools/pack.py` và `claude plugin validate .`, sau đó mở pull request vào `main`. Mô tả thay đổi và cách đã kiểm tra.
+4. Sau khi pull request được merge, người bảo trì phát hành bản plugin mới theo [AGENTS.md](AGENTS.md) và cập nhật submodule trên hub. Hub phát hành phiên bản mới của các skill đã đổi, có tick xanh, khi khởi động.
+
+Có thể yêu cầu agent: *“Sửa skill ntl-proposal trong repo ntl-agent-skills theo góp ý sau, tăng version và mở pull request.”*
+
 ## Máy cần có
 
 | Công cụ | Dùng cho | Ghi chú |
